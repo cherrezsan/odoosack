@@ -9,6 +9,7 @@ export class MovesListRenderer extends ListRenderer {
         super.setup();
         this.descriptionColumn = "description_picking";
         this.productColumns = ["product_id", "product_template_id"];
+        this.props.list.records = this.props.list.records.filter(record => !record.data.scrapped);
     }
 }
 
