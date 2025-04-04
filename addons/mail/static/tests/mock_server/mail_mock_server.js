@@ -700,6 +700,8 @@ async function mail_message_update_content(request) {
     const BusBus = this.env["bus.bus"];
     /** @type {import("mock_models").IrAttachment} */
     const IrAttachment = this.env["ir.attachment"];
+    /** @type {import("mock_models").MailMessageLinkPreview} */
+    const MailMessageLinkPreview = this.env["mail.message.link.preview"];
     /** @type {import("mock_models").MailMessage} */
     const MailMessage = this.env["mail.message"];
 
@@ -727,6 +729,9 @@ async function mail_message_update_content(request) {
         );
         msg_values.attachment_ids = attachment_ids;
     }
+    if (body === "") {
+        MailMessageLinkPreview.unlink(message.message_link_preview_ids);
+    }
     if (!body && attachment_ids.length === 0) {
         msg_values.partner_ids = false;
         msg_values.parent_id = false;
@@ -743,7 +748,12 @@ async function mail_message_update_content(request) {
                 this.env["res.partner"].browse(message.partner_ids),
                 makeKwArgs({ fields: ["avatar_128", "name"] })
             ),
+<<<<<<< 4ea113345537590a89c2c998141acd12767d5783
             pinned_at: message.pinned_at,
+||||||| 0a1f10929cc6bd20012d2060493b86ee2a20befc
+=======
+            message_link_preview_ids: message.message_link_preview_ids,
+>>>>>>> 6a656f0f7c90e159bf1aa7a6cb1df2e1b979a28f
         }).get_result()
     );
     return new mailDataHelpers.Store(
