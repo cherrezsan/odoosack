@@ -2676,7 +2676,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.start_pos_tour("EWalletLoyaltyHistory")
         # Check that ewallets are created for partner_aaa.
         ewallet_aaa = self.env['loyalty.card'].search([('partner_id', '=', partner_aaa.id), ('program_id', '=', ewallet_program.id)])
-        loyalty_history = self.env['loyalty.history'].search([('card_id','=',ewallet_aaa.id)])
+        loyalty_history = self.env['loyalty.history'].with_context(active_test=False).search([('card_id', '=', ewallet_aaa.id)])
         self.assertEqual(loyalty_history.mapped("issued"), [0.0, 50.0])
         self.assertEqual(loyalty_history.mapped("used"), [12.0, 0.0])
 
