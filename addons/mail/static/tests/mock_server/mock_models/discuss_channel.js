@@ -655,6 +655,22 @@ export class DiscussChannel extends models.ServerModel {
     }
 
     /** @param {number} id */
+    _delete_sub_channel(id) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        const [sub_channel] = this.browse(id);
+        this.message_post(
+            sub_channel.parent_channel_id,
+            makeKwArgs({
+                body: `<div data-oe-type="thread_deletion" class="o_mail_notification">${sub_channel.name}</div>`,
+                message_type: "notification",
+                subtype_xmlid: "mail.mt_comment",
+            })
+        );
+        DiscussChannel.unlink([id]);
+    }
+
+    /** @param {number} id */
     execute_command_help(ids) {
         const kwargs = getKwArgs(arguments, "ids");
         ids = kwargs.ids;
