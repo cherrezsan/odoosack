@@ -412,6 +412,7 @@ class StockRule(models.Model):
         :return: the cumulative delay and cumulative delay's description
         :rtype: tuple[defaultdict(float), list[str, str]]
         """
+        # FIXME : ensure one product or make the method work with multiple products
         _ = self.env._
         delays = defaultdict(float)
         delay_description = []
@@ -425,13 +426,15 @@ class StockRule(models.Model):
                     (_('Delay on %s', rule.name), _('+ %d day(s)', rule.delay))
                     for rule in delaying_rules
                 ]
-        # Check if there's a horizon set
-        max_company_horizon_days = max(self.company_id.mapped('horizon_days')) if self.company_id else 0
-        global_horizon_days = self.env.context.get('global_horizon_days', max_company_horizon_days or self.env.company.horizon_days)
-        if global_horizon_days:
-            delays['total_delay'] += global_horizon_days
-            if not bypass_delay_description:
-                delay_description.append((_('Time Horizon'), _('+ %d day(s)', global_horizon_days)))
+        bypass_global_horizon_days = self.env.context.get('bypass_global_horizon_days')
+        if not bypass_global_horizon_days:
+            # Check if there's a horizon set
+            max_company_horizon_days = max(self.company_id.mapped('horizon_days')) if self.company_id else 0
+            global_horizon_days = self.env.context.get('global_horizon_days', max_company_horizon_days or self.env.company.horizon_days)
+            if global_horizon_days:
+                delays['total_delay'] += global_horizon_days
+                if not bypass_delay_description:
+                    delay_description.append((_('Time Horizon'), _('+ %d day(s)', global_horizon_days)))
         return delays, delay_description
 
     @api.model
