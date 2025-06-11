@@ -57,6 +57,7 @@ export function isOptionShown(option) {
         },
     ];
 }
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
 
 export function isUnavailable(option) {
     return [
@@ -84,3 +85,15 @@ export function isAddEnabled() {
         },
     ];
 }
+||||||| 162f89bcbb01ab23f033289cd9e0f1521ebbc110
+=======
+
+export function isUnavailable(option) {
+    return [
+        {
+            content: `option ${option} is unavailable`,
+            trigger: `.modal .attribute span.text-muted:contains('${option}')`,
+        },
+    ];
+}
+>>>>>>> a726a0738a4c8d14aad1f97075d5a61ccc190127
