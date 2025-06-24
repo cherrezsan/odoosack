@@ -641,12 +641,24 @@ class ProductTemplate(models.Model):
                     website=website,
                 )
 
-        combination_info.update({
-            'prevent_zero_price_sale': website.prevent_zero_price_sale and float_is_zero(
-                combination_info['price'],
-                precision_rounding=currency.rounding,
-            ),
+        is_zero_price = float_is_zero(
+            combination_info['price'],
+            precision_rounding=currency.rounding
+        )
 
+        prevent_sale = (
+            website.prevent_sale
+            and (
+                (not website.prevent_sale_for_categories and is_zero_price)
+                or bool(self.public_categ_ids.filtered_domain([
+                    ('id', 'child_of', website.prevent_sale_for_categories.ids),
+                ]))
+            )
+        )
+
+        combination_info.update({
+            'prevent_sale': prevent_sale,
+            'hide_price': prevent_sale and is_zero_price,
             # additional info to simplify overrides
             'currency': currency,  # displayed currency
             'date': date,
@@ -663,9 +675,8 @@ class ProductTemplate(models.Model):
                 'base_unit_price': product_or_template._get_base_unit_price(price_per_product_uom),
             })
 
-        if combination_info['prevent_zero_price_sale']:
-            # If price is zero and prevent_zero_price_sale is enabled we don't want to send any
-            # price information regarding the product
+        if combination_info['hide_price']:
+            # If hide_price is True, do not send any price information
             combination_info['compare_list_price'] = 0
 
         return combination_info
@@ -808,7 +819,7 @@ class ProductTemplate(models.Model):
     def _get_product_types_allow_zero_price(self):
         """
         Returns a list of service_tracking (`product.template.service_tracking`) that can ignore the
-        `prevent_zero_price_sale` rule when buying products on a website.
+        `prevent_sale` rule when buying products on a website.
         """
         return []
 
@@ -925,7 +936,7 @@ class ProductTemplate(models.Model):
         return results_data
 
     def _search_render_results_prices(self, mapping, combination_info):
-        if combination_info.get('prevent_zero_price_sale'):
+        if combination_info.get('prevent_sale'):
             return None, None
 
         monetary_options = {'display_currency': mapping['detail']['display_currency']}
@@ -965,7 +976,7 @@ class ProductTemplate(models.Model):
         self.ensure_one()
         if not self.filtered_domain(self.env['website']._product_domain()):
             return False
-        return not request.website.prevent_zero_price_sale or self._get_contextual_price()
+        return not request.website.prevent_sale or self._get_contextual_price()
 
     @api.model
     def _get_configurator_display_price(
