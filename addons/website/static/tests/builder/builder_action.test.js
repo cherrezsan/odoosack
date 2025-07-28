@@ -172,7 +172,6 @@ describe("HTML builder tests", () => {
         let prepareDeferred = new Promise((r) => r());
         class TestOption extends BaseOptionComponent {
             static template = xml`<BuilderCheckbox action="'customAction'" actionParam="state.param"/>`;
-            static props = {};
             setup() {
                 super.setup();
                 this.state = useState({ param: "old param" });

@@ -5,22 +5,19 @@ import { getHtmlStyle } from "@html_editor/utils/formatting";
 
 export class BackgroundImageOption extends BaseOptionComponent {
     static template = "html_builder.BackgroundImageOption";
-    static props = {};
+    static dependencies = ["history", "backgroundImageOption"];
     static components = { ImageSize };
     setup() {
+        super.setup();
         // done here because we have direct access to the editing element
         // (which we don't have in the normalize of the current plugin)
         this.toggleBgImageClasses();
-        super.setup();
     }
     toggleBgImageClasses() {
-        this.env.editor.shared.history.ignoreDOMMutations(() => {
+        this.dependencies.history.ignoreDOMMutations(() => {
             const editingEl = this.env.getEditingElement();
             const backgroundURL = getBgImageURLFromEl(editingEl);
-            this.env.editor.shared.backgroundImageOption.setImageBackground(
-                editingEl,
-                backgroundURL
-            );
+            this.dependencies.backgroundImageOption.setImageBackground(editingEl, backgroundURL);
         });
     }
     showMainColorPicker() {
