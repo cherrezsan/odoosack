@@ -4290,7 +4290,7 @@
                 if (isDynamic) {
                     name = replaceDynamicParts(ast.ref, (expr) => this.captureExpression(expr, true));
                 }
-                let setRefStr = `(el) => this.__owl__.setRef((${name}), el)`;
+                let setRefStr = `(el) => this.__owl__?.setRef((${name}), el)`;
                 if (this.dev) {
                     setRefStr = `refWrapper(${name}, ${setRefStr})`;
                 }
