@@ -211,11 +211,13 @@ class TestDeallocated(TestHttpBase):
         Request = odoo.http.Request
         serve_ir_http = Request._serve_ir_http
         request = None
+        tx = None
 
         def _serve_ir_http(self, rule, args):
-            nonlocal request
+            nonlocal request, tx
             request = weakref.ref(self)
             res = serve_ir_http(self, rule, args)
+            tx = self.env.transaction
             return res
 
         from odoo.tools import gc  # noqa: PLC0415
@@ -223,6 +225,7 @@ class TestDeallocated(TestHttpBase):
             self.url_open('/test_http/greeting-public')
             self.assertIsNotNone(request, "_set_request_dispatcher not called")
             self.assertIsNone(request(), "Request was not deallocated after the call")
+            self.assertIsNone(tx.default_env, "Default environment still set")
 
 
 @tagged('post_install', '-at_install')
