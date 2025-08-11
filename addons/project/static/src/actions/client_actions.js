@@ -24,13 +24,16 @@ export function showTemplateUndoNotification(
                     if (undoCallback) {
                         await env.services.orm.call(model, undoCallback.method, undoCallback.args);
                     }
-                    if (res && undoMethod !== "unlink") {
-                        env.services.action.doAction(res);
-                    } else if (undoMethod === "unlink") {
-                        // Taking out the controller to be restored after unlinking the record
+                    if (res && model === "project.task") {
+                        await env.services.action.doAction(res);
+                    } else if (model === "project.project") {
                         const restoreController =
                             env.services.action.currentController.config.breadcrumbs?.at(-2);
                         restoreController?.onSelected();
+                        await env.services.orm.call(model, "unlink", [recordId]);
+                        if (res) {
+                            await env.services.action.doAction(res);
+                        }
                     }
                     undoNotification();
                 },
