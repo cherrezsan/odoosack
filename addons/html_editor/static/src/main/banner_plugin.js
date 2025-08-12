@@ -1,5 +1,5 @@
 import { Plugin } from "@html_editor/plugin";
-import { fillShrunkPhrasingParent } from "@html_editor/utils/dom";
+import { fillShrunkPhrasingParent, fixNonEditableFirstChild } from "@html_editor/utils/dom";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { parseHTML } from "@html_editor/utils/html";
 import { withSequence } from "@html_editor/utils/resource";
@@ -133,8 +133,10 @@ export class BannerPlugin extends Plugin {
             </div>`
         ).childNodes[0];
         this.dependencies.dom.insert(bannerElement);
+        const baseContainerNodeName = this.dependencies.baseContainer.getDefaultNodeName();
         const nextNode = this.dependencies.baseContainer.isCandidateForBaseContainer(blockEl)
             ? blockEl.nodeName
+<<<<<<< a1b85e217b7f064cf61a0ceb2e18a8f823d0b9ce
             : this.dependencies.baseContainer.getDefaultNodeName();
         this.dependencies.dom.setBlock({ tagName: nextNode });
         // If the first child of editable is contenteditable false element
@@ -145,6 +147,22 @@ export class BannerPlugin extends Plugin {
             firstBaseContainer.append(this.document.createElement("br"));
             bannerElement.before(firstBaseContainer);
         }
+||||||| 83a8508b958ed88bbdbf80612039ec33817bc02c
+            : this.dependencies.baseContainer.getDefaultNodeName();
+        this.dependencies.dom.setTag({ tagName: nextNode });
+        // If the first child of editable is contenteditable false element
+        // a chromium bug prevents selecting the container.
+        // Add a baseContainer above it so it's no longer the first child.
+        if (this.editable.firstChild === bannerElement) {
+            const firstBaseContainer = this.dependencies.baseContainer.createBaseContainer();
+            firstBaseContainer.append(this.document.createElement("br"));
+            bannerElement.before(firstBaseContainer);
+        }
+=======
+            : baseContainerNodeName;
+        this.dependencies.dom.setTag({ tagName: nextNode });
+        fixNonEditableFirstChild(this.editable, bannerElement, baseContainerNodeName);
+>>>>>>> cb01bc7e3012a876fead8c5a5c2c904de0971ed5
         this.dependencies.selection.setCursorEnd(
             bannerElement.querySelector(`.o_editor_banner_content > ${baseContainer.tagName}`)
         );
