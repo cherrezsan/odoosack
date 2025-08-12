@@ -8,6 +8,7 @@
         <t t-set="cardsLabel">Cards</t>
         <t t-set="gridLabel">Grid</t>
         <t t-set="showcaseLabel">Showcase</t>
+        <t t-set="listLargeLabel">List Large</t>
 
         <t t-set="suggestedClassesCatalogDefault">
             o_wsale_products_opt_name_color_regular
@@ -114,6 +115,15 @@
                 img: '/website_sale/static/src/img/products_entries_design/style_list_condensed.svg',
                 suggestedClasses: suggestedClassesListDefault + ' o_wsale_products_opt_cc o_wsale_products_opt_cc1 o_wsale_products_opt_rounded_1 o_wsale_products_opt_actions_promote o_wsale_products_opt_name_size_body',
                 gap: 4,
+            },
+            {
+                id: 'wsale_design_list_large',
+                label: listLargeLabel,
+                type: 'list',
+                className: 'o_wsale_products_opt_layout_list o_wsale_products_opt_design_list_large',
+                img: '/website_sale/static/src/img/products_entries_design/style_list_large.svg',
+                suggestedClasses: suggestedClassesListDefault + ' o_wsale_products_opt_thumb_4_3 o_wsale_products_opt_cc o_wsale_products_opt_cc1 o_wsale_products_opt_actions_promote o_wsale_products_opt_has_description o_wsale_products_opt_img_secondary_show',
+                gap: 16,
             },
         ]"/>
 
@@ -289,7 +299,7 @@
 
             <BuilderRow
                 label.translate="Roundness"
-                t-if="!this.isActiveItem('wsale_design_grid_catalog') &amp;&amp; !this.isActiveItem('wsale_design_grid_list')"
+                t-if="!this.isActiveItem('wsale_design_grid_catalog') &amp;&amp; !this.isActiveItem('wsale_design_grid_list') &amp;&amp; !this.isActiveItem('wsale_design_list_large')"
             >
                 <BuilderRange
                     max="5"
@@ -306,7 +316,7 @@
                 label.translate="Colors"
                 tooltip.translate="Color combinations are defined in the Theme Tab"
             >
-                <BuilderSelect t-if="!anyThumb and !this.isActiveItem('wsale_design_condensed_list')">
+                <BuilderSelect t-if="!anyThumb and !this.isActiveItem('wsale_design_condensed_list') and !this.isActiveItem('wsale_design_list_large')">
                     <BuilderSelectItem
                         classAction="'.o_wsale_products_opt_cc o_wsale_products_opt_cc1'"
                     >
@@ -423,7 +433,7 @@
                         },
                         {
                             label: 'Default (1/1)',
-                            className: '',
+                            className: 'o_wsale_products_opt_thumb_1_1',
                         },
                         {
                             label: 'Portrait (4/5)',
