@@ -138,12 +138,27 @@ describe("pos_store.js", () => {
         expect(store.getOrder().lines[0].qty).toBe(4);
     });
 
+    test("changesToOrderNoPrepCateg", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        const orderChange = store.changesToOrder(order, new Set([]), false);
+        expect(orderChange.new.length).toBe(0);
+        expect(orderChange.cancelled.length).toBe(0);
+    });
     test("generateReceiptsDataToPrint", async () => {
         const store = await setupPosEnv();
         const pos_categories = store.models["pos.category"].getAll().map((c) => c.id);
         const order = await getFilledOrder(store);
         order.lines[1].setNote('[{"text":"Wait","colorIndex":0}]');
+<<<<<<< 6a500bfc03a7ca18d4ef95b36b1a9182860ede98
         const orderChange = store.changesToOrder(order, store.config.preparationCategories, false);
+||||||| 0a1f10929cc6bd20012d2060493b86ee2a20befc
+        order.lines[0].setCustomerNote("Test Orderline Customer Note");
+        const orderChange = store.changesToOrder(order, store.config.preparationCategories, false);
+=======
+        order.lines[0].setCustomerNote("Test Orderline Customer Note");
+        const orderChange = store.changesToOrder(order, new Set([...pos_categories]), false);
+>>>>>>> b133ca8cf6c56ee88de5316331d0dde86b7207e4
 
         const { orderData, changes } = store.generateOrderChange(
             order,
