@@ -199,7 +199,7 @@ class _BasePeriodicCollector(Collector):
 
     def __init__(self, interval=None):  # check duration. dynamic?
         super().__init__()
-        self.active = False
+        self._end_time = real_time()
         self.frame_interval = interval or self._default_interval
         self.__thread = threading.Thread(target=self.run)
         self.last_frame = None
@@ -212,19 +212,34 @@ class _BasePeriodicCollector(Collector):
         if not hasattr(init_thread, 'profile_hooks'):
             init_thread.profile_hooks = []
         init_thread.profile_hooks.append(self.progress)
+        self._end_time = None
         self.__thread.start()
 
     def run(self):
-        self.active = True
-        self.last_time = real_time()
-        while self.active:  # maybe add a check on parent_thread state?
+        start_time = real_time()
+        profiling_duration = 0.0
+        counter = 0
+        while self._end_time is None:
+            counter += 1
+            loop_time = real_time()
             self.progress()
-            time.sleep(self.frame_interval)
+            loop_duration = real_time() - loop_time
+            profiling_duration += loop_duration
+            # Note: This may not be very precise. Most systems will sleep at
+            # minimum between 1 and 5 ms. "The suspension time may be longer
+            # than requested by an arbitrary amount, because of the scheduling
+            # of other activity in the system."
+            time.sleep(max(self.frame_interval - loop_duration, 0))
 
         self._entries.append({'stack': [], 'start': real_time()})  # add final end frame
+        total_duration = (self._end_time - start_time) or 0.000001
+        overhead = profiling_duration / total_duration
+        profiler_speed = profiling_duration / counter if counter else 0
+        _logger.debug("%s collector: #%d loops with overhead %.2f%% (profiler avg time %dus)",
+            self.name, counter, overhead * 100, int(profiler_speed * 1000000))
 
     def stop(self):
-        self.active = False
+        self._end_time = real_time()
         self.__thread.join()
         self.profiler.init_thread.profile_hooks.remove(self.progress)
 
