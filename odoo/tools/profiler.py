@@ -313,53 +313,78 @@ class MemoryCollector(_BasePeriodicCollector):
 class SyncCollector(Collector):
     """
     Record complete execution synchronously.
-    Note that --limit-memory-hard may need to be increased when launching Odoo.
+    Warning, the overhead of this collector is quite huge!
     """
     name = 'traces_sync'
+
+    def __init__(self):
+        super().__init__()
+        # skip logging extremely small function calls
+        self.min_resolution = 0.000_001
 
     def start(self):
         if sys.gettrace() is not None:
             _logger.error("Cannot start SyncCollector, settrace already set: %s", sys.gettrace())
         assert not self._processed, "You cannot start SyncCollector after accessing entries."
+        self._entries.append({'stack': (), 'start': real_time()})  # first dummy entry
         sys.settrace(self.hook)  # todo test setprofile, but maybe not multithread safe
 
     def stop(self):
         sys.settrace(None)
 
     def hook(self, frame, event, _arg=None):
-        if event == 'line':
-            return
-        code = frame.f_code
-        line = (code.co_filename, frame.f_lineno, code.co_name, '')
-        # Getting the full stack trace is slow, and not useful in this case.
-        # SyncCollector only saves the top frame and event at each call and
-        # recomputes the complete stack at the end.
-        entry = {'event': event, 'frame': line, 'stack': True}
-        if event == 'call' and (parent_frame := frame.f_back):
-            # we need the parent frame to determine the line number of the call
-            code = parent_frame.f_code
-            line = (code.co_filename, parent_frame.f_lineno, code.co_name, '')
-            entry['parent_frame'] = line
-        self.add(entry, frame)
+        entries = self._entries
+        last_entry = entries[-1]
+        stack = last_entry['stack']
+        if event == 'call':
+            frame.f_trace_lines = False  # disable line tracing
+            # Getting the stack trace by using a simple stack which is a tuple
+            # (parent, frame) so that a lot of the data is shared and we don't
+            # keep frames in memory.
+            code = frame.f_code
+            line = (code.co_filename, frame.f_lineno, code.co_name, '')
+            if stack:
+                # Update line number of the parent call
+                parent_stack, parent_line = stack
+                parent_line = (parent_line[0], frame.f_back.f_lineno, parent_line[2], '')
+                stack = (parent_stack, parent_line)
+            entries.append({
+                'stack': (stack, line),
+                'start': real_time(),
+            })
+        elif event == 'return':
+            start = real_time()
+            if last_entry.get('end') or start - last_entry['start'] >= self.min_resolution:
+                if stack:
+                    stack = stack[0]  # pop
+                entries.append({
+                    'stack': stack,
+                    'start': start,
+                    'end': True,  # end of function call flag
+                })
+            else:
+                entries.pop()
         return self.hook
 
     def post_process(self):
+        self._entries.pop(0)  # remove the dummy entry
         # Transform the evented traces to full stack traces. This processing
         # could be avoided since speedscope will transform that back to
         # evented anyway, but it is actually simpler to integrate into the
         # current speedscope logic, especially when mixed with SQLCollector.
         # We could improve it by saving as evented and manage it later.
-        stack = []
+        _logger.debug("%s collected %d traces", self.name, len(self._entries))
         for entry in self._entries:
-            frame = entry.pop('frame')
-            event = entry.pop('event')
-            if event == 'call':
-                if stack:
-                    stack[-1] = entry.pop('parent_frame')
-                stack.append(frame)
-            elif event == 'return':
-                stack.pop()
-            entry['stack'] = stack[:]
+            # remove unneeded flag
+            entry.pop('end', None)
+            # convert tuple stack into a list
+            tuple_stack = entry['stack']
+            stack = []
+            while tuple_stack:
+                tuple_stack, line = tuple_stack
+                stack.append(line)
+            stack.reverse()
+            entry['stack'] = stack
         super().post_process()
 
 
