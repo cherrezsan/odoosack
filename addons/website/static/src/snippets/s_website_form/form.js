@@ -459,10 +459,19 @@ export class Form extends Interaction {
                     this.restoreBtnLoading();
                 }
             })
-            .catch(error => {
+            .catch((error) => {
+                let fileName = "";
+                if (error && error.status === 413) {
+                    const largestFile = Object.values(formValues)
+                        .filter(value => value instanceof File)
+                        .reduce((max, file) => (!max || file.size > max.size ? file : max), null);
+                    fileName = largestFile?.name || "";
+                }
                 this.updateStatus(
                     "error",
-                    error.status && error.status === 413 ? _t("Uploaded file is too large.") : "",
+                    error.status && error.status === 413
+                        ? _t("The file %(fileName)s is too large for the server to accept. Please choose a smaller file.", { fileName })
+                        : ""
                 );
             });
     }
