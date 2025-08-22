@@ -54,6 +54,61 @@ class IrQwebFieldImage(models.AbstractModel):
 
         return src, src_zoom
 
+    def _get_srcset_sizes(self, record, options, field_name):
+        srcset = []
+        sizes = []
+        size_list = ("128", "256", "512", "1024", "1920")
+
+        if not field_name.endswith(size_list):
+            return None, None
+
+        if not field_name.startswith("image"):
+            return None, None
+
+        # Delete the number (size) at the end of the field name
+        tmp_field_name = field_name.split('_')
+        tmp_field_name.pop(-1)
+        tmp_field_name = '_'.join(tmp_field_name)
+
+        # get maximum size of the image
+        max_size = "1920"
+        if 'preview_image' in options:
+            selected_preview_image = options['preview_image']
+            selected_preview_image = selected_preview_image.split('_')
+            max_size = selected_preview_image[-1]
+
+        if not max_size.isdigit():
+            max_size = "1920"
+        screen_image_size_ratio = 1920 / int(max_size)
+
+        for s in size_list:
+            if int(s) > int(max_size):
+                break
+
+            preview_image = tmp_field_name + "_" + s
+
+            # Check if this size of the image exists
+            if not hasattr(record, preview_image):
+                continue
+            if record[preview_image] is None:
+                continue
+
+            options['preview_image'] = preview_image
+
+            src = self._get_src_urls(record, field_name, options)[0]
+
+            if int(s) < int(max_size):
+                srcset.append("%s %sw" % (src, s))
+                sizes.append("(max-width: %dpx) %spx" % (int(s) * screen_image_size_ratio, s))
+            elif int(s) == int(max_size):
+                srcset.append("%s %sw" % (src, s))
+                sizes.append("%spx" % (s))
+
+        srcset = ", ".join(srcset)
+        sizes = ", ".join(sizes)
+
+        return srcset, sizes
+
     @api.model
     def record_to_html(self, record, field_name, options):
         assert options['tagName'] != 'img',\
@@ -85,8 +140,13 @@ class IrQwebFieldImage(models.AbstractModel):
         if options.get('itemprop'):
             itemprop = options['itemprop']
 
+        srcset, sizes = self._get_srcset_sizes(record, options, field_name)
         atts = OrderedDict()
         atts["src"] = src
+        if srcset and sizes:
+            atts["srcset"] = srcset
+            atts["sizes"] = sizes
+
         atts["itemprop"] = itemprop
         atts["class"] = classes
         atts["style"] = options.get('style')
