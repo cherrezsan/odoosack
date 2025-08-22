@@ -298,9 +298,17 @@ class StockPicking(models.Model):
             description_items.append(self.location_dest_id.display_name)
         return ', '.join(description_items)
 
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
     def _is_single_transfer(self):
         return super()._is_single_transfer() or len(self.batch_id) == 1
 
+||||||| 7b5b6e1d5e1187549085bb5443edda1b00448492
+=======
+    def _add_to_wave_post_picking_split_hook(self):
+        # Hook meant to be overriden
+        pass
+
+>>>>>>> 8c2e1b4038ccb1c5d92f225d047dfba6ff73484e
     def assign_batch_user(self, user_id):
         pickings = self.filtered(lambda p: p.user_id.id != user_id)
         pickings.write({'user_id': user_id})
