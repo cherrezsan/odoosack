@@ -748,6 +748,24 @@ class AccountMoveSend(models.AbstractModel):
         :param allow_fallback_pdf:  In case of error when generating the documents for invoices, generate a proforma PDF report instead.
         :param custom_settings: settings to apply instead of related partner's defaults settings.
         """
+        def get_account_notification(move_ids, is_success: bool):
+            _ = self.env._
+            return [
+                'account_notification',
+                {
+                    'type': 'success' if is_success else 'warning',
+                    'title': _('Invoices sent') if is_success else _('Invoices in error'),
+                    'message': _('Invoices sent successfully.') if is_success else _(
+                        "One or more invoices couldn't be processed."),
+                    'action_button': {
+                        'name': _('Open'),
+                        'action_name': _('Sent invoices') if is_success else _('Invoices in error'),
+                        'model': 'account.move',
+                        'res_ids': moves_ids,
+                    },
+                },
+            ]
+
         self._check_sending_data(moves, **custom_settings)
         moves_data = {
             move.sudo(): {
@@ -776,13 +794,29 @@ class AccountMoveSend(models.AbstractModel):
 
         # Update sending data of moves
         for move, move_data in moves_data.items():
+            if move_data.get('error_but_retry'):
+                continue
             if from_cron and move_data.get('error'):
                 move.sending_data = {'error': True}
             else:
                 move.sending_data = False
-
         # Return generated attachments.
         attachments = self.env['ir.attachment']
         for move, move_data in success.items():
             attachments += self._get_invoice_extra_attachments(move) or move_data['proforma_pdf_attachment']
+        if not from_cron:
+            return attachments
+        group_by_partner = {
+            'success': defaultdict(list),
+            'error': defaultdict(list),
+        }
+        move, move_data for move_data in moves_data.items():
+            key = 'error' if move_data.get('error') else 'success'
+            group_by_partner[key][move_data['author_partner_id']].append(move.id)
+        ResPartner = self.env['res.partner']
+        for key in group_by_partner:
+            is_success = key == 'success'
+            for partner_id, move_ids in group_by_partner[key].items():
+                partner = ResPartner.browse(partner_id)
+                partner._bus_send(*get_account_notification(move_ids, success))
         return attachments
