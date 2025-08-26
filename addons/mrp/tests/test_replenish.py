@@ -347,9 +347,46 @@ class TestMrpReplenish(TestMrpCommon):
             'code': 'Ref 1234',
         })
 
+<<<<<<< a1b85e217b7f064cf61a0ceb2e18a8f823d0b9ce
         self.env.invalidate_all()
         # The route is set and there is a BoM -> effective BoM is available
         self.assertEqual(orderpoint.effective_bom_id, bom)
         self.assertEqual(orderpoint.bom_id_placeholder, 'Ref 1234: Product A')
         # The actual BoM remains empty
         self.assertFalse(orderpoint.bom_id)
+||||||| c686ac5273a127818c99ea04bd9a286bfbcd5a58
+        orderpoint.trigger = 'manual'
+        with Form(orderpoint, view='stock.view_warehouse_orderpoint_tree_editable') as form:
+            form.product_min_qty = 10
+            self.assertEqual(form.qty_to_order, 0)
+        self.assertEqual(form.qty_to_order, 8)
+        self.assertEqual(orderpoint.qty_to_order, 8)
+=======
+        orderpoint.trigger = 'manual'
+        with Form(orderpoint, view='stock.view_warehouse_orderpoint_tree_editable') as form:
+            form.product_min_qty = 10
+            self.assertEqual(form.qty_to_order, 0)
+        self.assertEqual(form.qty_to_order, 8)
+        self.assertEqual(orderpoint.qty_to_order, 8)
+
+    def test_manuf_lead_time_without_bom(self):
+        """
+        Test that the manufacturing lead time is correctly applied to a product
+        without a Bill of Materials (BoM).
+        """
+        self.env.company.write({'manufacturing_lead': 3.0})
+        route_manufacture = self.warehouse_1.manufacture_pull_id.route_id
+        product = self.env['product.product'].create({
+            'name': 'test',
+            'is_storable': True,
+            'route_ids': route_manufacture.ids,
+        })
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'name': 'test',
+            'location_id': self.warehouse_1.lot_stock_id.id,
+            'product_id': product.id,
+            'product_min_qty': 0,
+            'product_max_qty': 5,
+        })
+        self.assertEqual(orderpoint.lead_days_date, fields.Date.today() + timedelta(days=3))
+>>>>>>> 6644c729c8bf352eeb4ab6fbbe7f1495ada0f561
