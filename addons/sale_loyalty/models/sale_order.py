@@ -106,7 +106,8 @@ class SaleOrder(models.Model):
             points_per_coupon[line.coupon_id]['cost'] += line.points_cost
 
         create_values = []
-        redemption_records = []
+        compensation_records = []
+        reward_redemptions = []
         base_values = {
             'order_id': self.id,
             'order_model': self._name,
@@ -123,14 +124,23 @@ class SaleOrder(models.Model):
                 'available_issued_points': issued,
             })
             if cost:
-                redemption_records.append({
+                # for redemption of loyalty points used as reward
+                reward_redemptions.append({
                     'card_id': coupon.id,
                     'points_to_redeem': cost,
                 })
+            if issued and coupon.points < 0:
+                # for compensating the negative card balance to cover debt
+                compensation_records.append({
+                    'card_id': coupon.id,
+                    'points_to_redeem': abs(coupon.points),
+                })
 
         loyalty_history = self.env['loyalty.history']
-        history_lines = loyalty_history.create(create_values)
-        loyalty_history.compensate_negative_card_balance(history_lines)
+        loyalty_history.create(create_values)
+
+        # Merge reward and compensation records to process redemptions for current order
+        redemption_records = reward_redemptions + compensation_records
         if redemption_records:
             loyalty_history.redeem_loyalty_points(redemption_records)
 
@@ -199,12 +209,15 @@ class SaleOrder(models.Model):
         loyalty_history = self.env['loyalty.history']
 
         # Add/remove the points to our coupons
-        for coupon, point_data in previously_confirmed.filtered(
+        for coupon, points in previously_confirmed.filtered(
             lambda s: s.state != 'sale',
         )._get_point_changes().items():
 
-            issued_points = point_data['issued']
-            used_points = point_data['used']
+            # points issued on order getting cancelled
+            issued_points = points['issued']
+            # Refers to the 'used' field on the order being cancelled.
+            # These points are not necessarily drawn from this order's issued points.
+            used_points = points['used']
             net_changes = issued_points - used_points
 
             # Adjust coupon total points
@@ -216,17 +229,23 @@ class SaleOrder(models.Model):
                 ('order_id', 'in', previously_confirmed.ids),
             ])
 
-            if net_changes > 0:
-                if order_history_line.available_issued_points < order_history_line.issued:
-                    redemption_records.append({
-                        'card_id': coupon.id,
-                        'points_to_redeem': net_changes,
-                    })
-                    loyalty_history.redeem_loyalty_points(redemption_records)
+            # Represents the number of points utilized either within this order or by other orders.
+            consumed = order_history_line.issued - order_history_line.available_issued_points
 
             if order_history_line:
                 order_history_line.sudo().unlink()
 
+            # If order getting cancelled had its issued points already spent elsewhere,
+            # we try to redeem from other available issuer lines to cover the debt.
+            if net_changes > 0 and consumed > 0:
+                redemption_records.append({
+                    'card_id': coupon.id,
+                    'points_to_redeem': consumed,
+                })
+                loyalty_history.redeem_loyalty_points(redemption_records)
+
+            # If order getting cancelled used points from another (possibly archived) order,
+            # we refund those points to the issuer line and restore it.
             if used_points > 0:
                 available_to_refund = min(used_points, coupon.points)
                 if available_to_refund > 0:
@@ -767,7 +786,7 @@ class SaleOrder(models.Model):
 
     def _get_point_changes(self):
         """
-        Returns the changes in points per coupon as a dict.
+        Returns the issued and used points per coupon as a dict.
 
         Used when validating/cancelling an order
         """
@@ -825,7 +844,10 @@ class SaleOrder(models.Model):
         order_coupon_history.update({
             'used': order_coupon_history.used + points,
         })
-        order_coupon_history.redeem_loyalty_points(points)
+        order_coupon_history.redeem_loyalty_points([{
+            'card_id': coupon_id.id,
+            'points_to_redeem': points,
+        }])
 
     def _remove_program_from_points(self, programs):
         self.coupon_point_ids.filtered(lambda p: p.coupon_id.program_id in programs).sudo().unlink()
