@@ -1,7 +1,9 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { contains } from "@web/../tests/web_test_helpers";
 import { setupHTMLBuilder } from "./helpers";
 import { base64Img } from "@html_editor/../tests/_helpers/editor";
+
+describe.current.tags("desktop");
 
 test("image field should not be editable, but the image can be replaced", async () => {
     await setupHTMLBuilder(
