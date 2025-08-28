@@ -15,7 +15,7 @@ export class PinnedMessagesPanel extends Component {
         MessageCardList,
         ActionPanel,
     };
-    static props = ["thread", "className?"];
+    static props = ["thread", "className?", "isChatter?"];
     static template = "discuss.PinnedMessagesPanel";
 
     setup() {

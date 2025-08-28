@@ -90,7 +90,7 @@ test("highlight scrolls to beginning of long message", async () => {
             res_id: channelId,
         },
     ]);
-    await pyEnv["discuss.channel"].set_message_pin(channelId, messageId1, true);
+    await pyEnv["discuss.channel"].set_message_pin(channelId, messageId1, true );
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:contains('short message')");

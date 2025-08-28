@@ -13,6 +13,7 @@ import { SearchMessageInput } from "@mail/core/common/search_message_input";
 import { SearchMessageResult } from "@mail/core/common/search_message_result";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { status, useEffect } from "@odoo/owl";
+import { PinnedMessagesPanel } from "@mail/core/common/pinned_messages_panel";
 
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
@@ -34,6 +35,7 @@ Object.assign(Chatter.components, {
     Dropdown,
     FileUploader,
     FollowerList,
+    PinnedMessagesPanel,
     RecipientsInput,
     ScheduledMessage,
     SearchMessageInput,
@@ -86,6 +88,7 @@ patch(Chatter.prototype, {
         useRecordObserver((record) => this.updateRecipients(record));
         this.attachmentPopout = usePopoutAttachment();
         Object.assign(this.state, {
+            pinnedMessagesActive: false,
             composerType: false,
             isAttachmentBoxOpened: this.props.isAttachmentBoxVisibleInitially,
             isSearchOpen: false,
@@ -172,7 +175,15 @@ patch(Chatter.prototype, {
             () => [this.props.isChatterAside]
         );
     },
+    
+    onClickPinnedMessages() {
+        this.state.pinnedMessagesActive = !this.state.pinnedMessagesActive;
+    },
 
+    get hasPinnedMessages() {
+        return this.state.thread?.pinnedMessages?.length > 0;
+    },
+    
     async updateRecipients(record, mode = this.state.composerType) {
         if (!record) {
             return;

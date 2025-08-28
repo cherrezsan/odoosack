@@ -812,6 +812,41 @@ export class DiscussChannel extends models.ServerModel {
     }
 
     /**
+     * @param {number} id
+     * @param {number} message_id
+     * @param {boolean} pinned
+     * @param {string} model
+     */
+    set_message_pin(id, message_id, pinned) {
+        const kwargs = getKwArgs(arguments, "id", "message_id", "pinned");
+        id = kwargs.id;
+        delete kwargs.id;
+        message_id = kwargs.message_id;
+        pinned = kwargs.pinned;
+
+        const MailThread = this.env["mail.thread"];
+        MailThread.set_message_pin.call(this, id, message_id, pinned);
+
+        /** @type {import("mock_models").ResPartner} */
+        const ResPartner = this.env["res.partner"];
+        
+        const [partner] = ResPartner.read(this.env.user.partner_id);
+        const notification = `<div data-oe-type="pin" class="o_mail_notification">
+            ${partner.display_name} pinned a
+            <a href="#" data-oe-type="highlight" data-oe-id='${message_id}'>message</a> to this channel.
+            <a href="#" data-oe-type="pin-menu">See all pinned messages</a>
+        </div>`;
+        this.message_post(
+            id,
+            makeKwArgs({
+                body: notification,
+                message_type: "notification",
+                subtype_xmlid: "mail.mt_comment",
+            })
+        );
+    }
+
+    /**
      * @param {number[]} ids
      * @param {number[]} known_member_ids
      */
@@ -872,49 +907,6 @@ export class DiscussChannel extends models.ServerModel {
             });
         }
         return messageIds;
-    }
-
-    /**
-     * @param {number} id
-     * @param {number} message_id
-     * @param {boolean} pinned
-     */
-    set_message_pin(id, message_id, pinned) {
-        const kwargs = getKwArgs(arguments, "id", "message_id", "pinned");
-        id = kwargs.id;
-        delete kwargs.id;
-        message_id = kwargs.message_id;
-        pinned = kwargs.pinned;
-
-        /** @type {import("mock_models").BusBus} */
-        const BusBus = this.env["bus.bus"];
-        /** @type {import("mock_models").MailMessage} */
-        const MailMessage = this.env["mail.message"];
-        /** @type {import("mock_models").ResPartner} */
-        const ResPartner = this.env["res.partner"];
-
-        const pinned_at = pinned && serializeDateTime(DateTime.now());
-        MailMessage.write([message_id], { pinned_at });
-        const [partner] = ResPartner.read(this.env.user.partner_id);
-        const notification = `<div data-oe-type="pin" class="o_mail_notification">
-                ${partner.display_name} pinned a
-                <a href="#" data-oe-type="highlight" data-oe-id='${message_id}'>message</a> to this channel.
-                <a href="#" data-oe-type="pin-menu">See all pinned messages</a>
-            </div>`;
-        this.message_post(
-            id,
-            makeKwArgs({
-                body: notification,
-                message_type: "notification",
-                subtype_xmlid: "mail.mt_comment",
-            })
-        );
-        const [channel] = this.read(id);
-        BusBus._sendone(
-            channel,
-            "mail.record/insert",
-            new mailDataHelpers.Store(MailMessage.browse(message_id), { pinned_at }).get_result()
-        );
     }
 
     /** @type {typeof models.Model["prototype"]["write"]} */
