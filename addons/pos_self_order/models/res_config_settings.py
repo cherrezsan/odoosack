@@ -96,6 +96,15 @@ class ResConfigSettings(models.TransientModel):
         qr.make(fit=True)
         return qr.make_image(fill_color="black", back_color="transparent")
 
+    def get_pos_qr_stands(self):
+        if not self.pos_self_ordering_mode in ['mobile', 'consultation']:
+            raise ValidationError(_("Enable QR menu in the Restaurant settings to get QR codes for free on tables."))
+        return {
+            'type': 'ir.actions.act_url',
+            'url': "/pos/qr_stands/%d" % self.pos_config_id.id,
+            'target': 'new',
+        }
+
     def generate_qr_codes_zip(self):
         if not self.pos_self_ordering_mode in ['mobile', 'consultation']:
             raise ValidationError(_("QR codes can only be generated in mobile or consultation mode."))
