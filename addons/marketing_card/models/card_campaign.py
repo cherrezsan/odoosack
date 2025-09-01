@@ -50,7 +50,10 @@ class CardCampaign(models.Model):
     post_suggestion = fields.Text(help="Description below the card and default text when sharing on X")
     preview_record_ref = fields.Reference(string="Preview On", selection="_get_model_selection", required=True)
     tag_ids = fields.Many2many('card.campaign.tag', string='Tags')
-    target_url = fields.Char(string='Post Link', compute='_compute_target_url', readonly=False, store=True)
+    target_url = fields.Char(
+        string='Post Link', help='Redirection link for clicks on the cards, defaults to the relevant record or the home page.',
+        compute='_compute_target_url', readonly=False, store=True,
+    )
     target_url_click_count = fields.Integer(related="link_tracker_id.count")
 
     user_id = fields.Many2one('res.users', string='Responsible', default=lambda self: self.env.user, domain="[('share', '=', False)]")
