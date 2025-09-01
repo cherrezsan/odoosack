@@ -184,6 +184,7 @@ export class ImagePlugin extends Plugin {
         selectionchange_handlers: this.updateImageParams.bind(this),
         post_undo_handlers: this.updateImageParams.bind(this),
         post_redo_handlers: this.updateImageParams.bind(this),
+        invalid_in_empty_format_predicate: (node) => node?.querySelector?.("img"),
 
         /** Overrides */
         paste_url_overrides: this.handlePasteUrl.bind(this),
