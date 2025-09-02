@@ -38,6 +38,17 @@ export default class OrderPaymentValidation {
     }
 
     get nextPage() {
+        // Tip Screen
+        if (this.pos.config.set_tip_after_payment && !this.order.is_tipped) {
+            if (this.order.paymentlineTip) {
+                return {
+                    page: "TipScreen",
+                    params: { orderUuid: this.order.uuid },
+                };
+            }
+        }
+
+        // Feedback Screen
         if (
             this.pos.config.iface_print_auto &&
             this.pos.config.iface_print_skip_screen &&
@@ -52,6 +63,7 @@ export default class OrderPaymentValidation {
             };
         }
 
+        // Receipt Screen or default page
         return !this.error
             ? {
                   page: "ReceiptScreen",

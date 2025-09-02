@@ -5,11 +5,11 @@ import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useService } from "@web/core/utils/hooks";
 import { Component, useRef, onMounted } from "@odoo/owl";
 import { ask } from "@point_of_sale/app/utils/make_awaitable_dialog";
-import { TipReceipt } from "@pos_restaurant/app/components/tip_receipt/tip_receipt";
+import { TipReceipt } from "@point_of_sale/app/components/tip_receipt/tip_receipt";
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
 
 export class TipScreen extends Component {
-    static template = "pos_restaurant.TipScreen";
+    static template = "point_of_sale.TipScreen";
     static props = {
         orderUuid: { type: String },
     };
@@ -21,6 +21,18 @@ export class TipScreen extends Component {
         this.state = this.currentOrder.uiState.TipScreen;
         this._totalAmount = this.currentOrder.getTotalWithTax();
         useRouterParamsChecker();
+
+        this.paymentlineTip = this.currentOrder.paymentlineTip;
+        if (!this.paymentlineTip) {
+            this.dialog.add(AlertDialog, {
+                title: _t("No payment line found"),
+                body: _t(
+                    "No payment line found that can be adjusted. Please go back to the payment screen."
+                ),
+            });
+            this.goPreviousScreen();
+            return;
+        }
 
         onMounted(async () => {
             await this.printTipReceipt();
@@ -67,7 +79,7 @@ export class TipScreen extends Component {
             return;
         }
 
-        if (amount > 0.25 * this.totalAmount) {
+        if (amount > this.pos.currency.round(0.25 * this.totalAmount)) {
             const confirmed = await ask(this.dialog, {
                 title: "Are you sure?",
                 body: `${this.env.utils.formatCurrency(
@@ -81,32 +93,40 @@ export class TipScreen extends Component {
 
         order.state = "draft";
         await this.pos.setTip(amount);
+        await this.paymentlineTip.adjustAmount(amount);
         order.state = "paid";
 
-        const paymentline = this.pos.getOrder().payment_ids[0];
-        if (paymentline.payment_method_id.payment_terminal) {
-            paymentline.amount += amount;
-            await paymentline.payment_method_id.payment_terminal.sendPaymentAdjust(
-                paymentline.uuid
-            );
-        }
-
+        order.recomputeOrderData();
         const serializedTipLine = order.getSelectedOrderline().serializeForORM();
         order.getSelectedOrderline().delete();
-        const serverTipLine = await this.pos.data.create("pos.order.line", [serializedTipLine]);
+        await this.pos.data.create("pos.order.line", [serializedTipLine]);
         await this.pos.data.write("pos.order", [serverId], {
-            is_tipped: true,
-            tip_amount: serverTipLine[0].price_subtotal_incl,
+            is_tipped: order.is_tipped,
+            tip_amount: order.tip_amount,
+            amount_paid: order.amount_paid,
+            amount_tax: order.amount_tax,
+            amount_total: order.amount_total,
+            amount_return: order.amount_return,
         });
+        await this.pos.data.write("pos.payment", [this.paymentlineTip.id], {
+            amount: this.paymentlineTip.amount,
+        });
+
         this.goNextScreen();
     }
     goNextScreen() {
-        if (!this.pos.config.module_pos_restaurant) {
-            this.pos.addNewOrder();
-        }
         this.pos.navigate("ReceiptScreen", {
             orderUuid: this.pos.getOrder().uuid,
         });
+    }
+    goPreviousScreen() {
+        if (this.pos.config.module_pos_restaurant) {
+            this.pos.navigate("FloorScreen");
+        } else {
+            this.pos.navigate("PaymentScreen", {
+                orderUuid: this.pos.getOrder().uuid,
+            });
+        }
     }
     async printTipReceipt() {
         const order = this.currentOrder;
@@ -135,5 +155,6 @@ registry.category("pos_pages").add("TipScreen", {
     params: {
         orderUuid: true,
         orderFinalized: true,
+        paymentline: true,
     },
 });

@@ -72,6 +72,7 @@ export class PosOrder extends Base {
                 inputTipAmount: "",
             },
             requiredPartnerDetails: {},
+            tipValue: null,
         };
     }
 
@@ -162,6 +163,10 @@ export class PosOrder extends Base {
 
     get isRefund() {
         return this.is_refund === true;
+    }
+
+    get paymentlineTip() {
+        return this.payment_ids.find((p) => p.canBeAdjusted());
     }
 
     setPreset(preset) {
@@ -398,6 +403,13 @@ export class PosOrder extends Base {
         }
     }
 
+    setTip(amount, tipType, tipValue) {
+        this.is_tipped = !!amount;
+        this.tip_amount = amount || false;
+        this.tip_type = amount ? tipType : false;
+        this.uiState.tipValue = amount ? tipValue || amount : null;
+    }
+
     setPricelist(pricelist) {
         this.pricelist_id = pricelist ? pricelist : false;
 
@@ -459,6 +471,11 @@ export class PosOrder extends Base {
      * @returns {boolean} true if the line was removed, false otherwise
      */
     removeOrderline(line) {
+        // Remove tip
+        if (this.config.iface_tipproduct && this.config.tip_product_id.id === line.product_id.id) {
+            this.setTip(false);
+        }
+
         const linesToRemove = line.getAllLinesInCombo();
         for (const lineToRemove of linesToRemove) {
             if (lineToRemove.refunded_orderline_id?.uuid in this.uiState.lineToRefund) {
