@@ -645,16 +645,7 @@ class ProductTemplate(models.Model):
             combination_info['price'],
             precision_rounding=currency.rounding
         )
-
-        prevent_sale = (
-            website.prevent_sale
-            and (
-                (not website.prevent_sale_for_categories and is_zero_price)
-                or bool(self.public_categ_ids.filtered_domain([
-                    ('id', 'child_of', website.prevent_sale_for_categories.ids),
-                ]))
-            )
-        )
+        prevent_sale = website._prevent_sale_product(product_or_template, is_zero_price)
 
         combination_info.update({
             'prevent_sale': prevent_sale,
@@ -976,7 +967,7 @@ class ProductTemplate(models.Model):
         self.ensure_one()
         if not self.filtered_domain(self.env['website']._product_domain()):
             return False
-        return not request.website.prevent_sale or self._get_contextual_price()
+        return not request.website._prevent_sale_product(self, not bool(self._get_contextual_price()))
 
     @api.model
     def _get_configurator_display_price(

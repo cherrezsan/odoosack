@@ -265,7 +265,7 @@
                                                     t-out="combination_info['display_name']"
                                                 />
                                                 <div
-                                                    t-if="not combination_info['prevent_sale']"
+                                                    t-if="not combination_info['hide_price']"
                                                     class="text-wrap"
                                                 >
                                                     <small

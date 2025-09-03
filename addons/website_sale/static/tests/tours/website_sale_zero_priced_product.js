@@ -7,7 +7,7 @@ registry.category('web_tour.tours').add('website_sale_contact_us_button', {
             trigger: '.js_attribute_value:has([checked]):contains(red)',
         },
         {
-            content: "Zero-priced product should be unavailable",
+            content: "Zero-priced product should display `Contact us` button",
             trigger: '#contact_us_wrapper',
         },
         {

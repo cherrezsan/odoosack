@@ -51,17 +51,14 @@ class ResConfigSettings(models.TransientModel):
     )
     salesteam_id = fields.Many2one(related='website_id.salesteam_id', readonly=False)
     website_sale_prevent_sale = fields.Boolean(
-        string="Hide Add to Cart",
         related='website_id.prevent_sale',
         readonly=False,
     )
     website_sale_prevent_sale_for_categories = fields.Many2many(
-        string="Categories",
         related='website_id.prevent_sale_for_categories',
         readonly=False,
     )
     website_sale_contact_us_link_url = fields.Char(
-        string="Link URL",
         related='website_id.contact_us_link_url',
         readonly=False,
     )

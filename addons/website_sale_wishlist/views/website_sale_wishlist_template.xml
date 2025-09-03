@@ -332,24 +332,26 @@
                                         <t t-set="show_variations" t-value="False"/>
                                         <t t-set="show_ribbons" t-value="False"/>
                                         <t t-set="product_price">
-                                        <div
-                                            class="align-middle o_wish_price"
-                                            t-attf-style="{{'visibility:hidden;' if combination_info['hide_price'] else ''}}"
-                                        >
-                                            <t
-                                                t-out="combination_info['price']"
-                                                t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
-                                            />
-                                            <small
-                                                t-if="combination_info.get('base_unit_price')"
-                                                class="cart_product_base_unit_price d-block text-muted"
-                                            >
-                                                <t t-call="website_sale.base_unit_price">
-                                                    <t t-set="product" t-value="wish.product_id"/>
-                                                    <t t-set="base_unit_price" t-value="combination_info.get('base_unit_price')"/>
-                                                </t>
-                                            </small>
-                                        </div>
+                                            <br t-if="combination_info['hide_price']"/>
+                                            <div t-else="" class="align-middle o_wish_price">
+                                                <span aria-label="Sale price">
+                                                    <t t-out="combination_info['price']"
+                                                        t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                                                    />
+                                                </span>
+                                                <small
+                                                    t-if="combination_info['has_discounted_price']"
+                                                    class="cart_product_base_unit_price text-muted"
+                                                >
+                                                    <del
+                                                        aria-label="Original price"
+                                                        t-out="combination_info['list_price']"
+                                                        class="text-nowrap"
+                                                        t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                                                        name="product_list_price"
+                                                    />
+                                                </small>
+                                            </div>
                                         </t>
                                         <t t-set="product_actions">
                                             <div class="o_wsale_product_action_row">

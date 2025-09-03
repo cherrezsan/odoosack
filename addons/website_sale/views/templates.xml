@@ -3243,45 +3243,33 @@
                                 t-value="order_line.product_id._get_combination_info_variant()"
                             />
                             <small
-                                t-attf-class="o_wsale_quick_reorder_product_price {{'d-none' if combination_info.get('hide_price') else ''}}"
                                 t-out="combination_info['price'] * order_line.product_uom_qty"
                                 t-options="{
                                     'widget': 'monetary',
                                     'display_currency': website.currency_id,
                                 }"
+                                class="o_wsale_quick_reorder_product_price"
                                 style="white-space: nowrap;"
                             />
-                            <t t-if="not combination_info.get('prevent_sale')">
-                                <input
-                                    type="text"
-                                    t-att-value="int(order_line.product_uom_qty)"
-                                    class="o_wsale_quick_reorder_qty_input form-control text-center"
-                                    t-att-data-price-unit="combination_info['price']"
-                                    t-att-data-currency-digits="combination_info['currency'].decimal_places"
-                                />
-                                <button
-                                    type="button"
-                                    title="Press 'Enter' to add to cart"
-                                    class="o_wsale_quick_reorder_product_button btn btn-outline-primary"
-                                    t-att-data-quantity="order_line.product_uom_qty"
-                                    t-att-data-product-id="order_line.product_id.id"
-                                    t-att-data-product-template-id="order_line.product_id.product_tmpl_id.id"
-                                    t-att-data-product-type="order_line.product_id.type"
-                                    t-att-data-selected-combo-items="json.dumps(order_line._get_selected_combo_items())"
-                                >
-                                    <i class="fa fa-cart-plus"/>
-                                </button>
-                            </t>
-                            <t t-else="">
-                                <a
-                                    t-att-href="website.contact_us_link_url + '?subject=' + combination_info['display_name']"
-                                    class="btn btn-outline-primary"
-                                    aria-label="Contact us"
-                                    title="Contact us for this product"
-                                >
-                                    <i class="fa fa-envelope"/>
-                                </a>
-                            </t>
+                            <input
+                                type="text"
+                                t-att-value="int(order_line.product_uom_qty)"
+                                class="o_wsale_quick_reorder_qty_input form-control text-center"
+                                t-att-data-price-unit="combination_info['price']"
+                                t-att-data-currency-digits="combination_info['currency'].decimal_places"
+                            />
+                            <button
+                                type="button"
+                                title="Press 'Enter' to add to cart"
+                                class="o_wsale_quick_reorder_product_button btn btn-outline-primary"
+                                t-att-data-quantity="order_line.product_uom_qty"
+                                t-att-data-product-id="order_line.product_id.id"
+                                t-att-data-product-template-id="order_line.product_id.product_tmpl_id.id"
+                                t-att-data-product-type="order_line.product_id.type"
+                                t-att-data-selected-combo-items="json.dumps(order_line._get_selected_combo_items())"
+                            >
+                                <i class="fa fa-cart-plus"/>
+                            </button>
                         </div>
                     </div>
                 </div>
