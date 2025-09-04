@@ -1868,7 +1868,7 @@ export class PosStore extends WithLazyGetterTrap {
             const product = this.models["product.product"].get(change["product_id"]);
             const categoryIds = product.parentPosCategIds;
 
-            if (change.isCombo) {
+            if (product.type === "combo") {
                 return true;
             }
             for (const categoryId of categoryIds) {
