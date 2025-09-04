@@ -545,7 +545,7 @@ class MrpProduction(models.Model):
         produce and all work orders has been finished.
         """
         for production in self:
-            if not production.state or not production.product_uom_id or not (production.id or production._origin.id):
+            if not production.state or (production.state == 'draft' and not self.env.context.get('skip_compute_move_raw_ids')) or not production.product_uom_id or not (production.id or production._origin.id):
                 production.state = 'draft'
             elif production.state == 'cancel' or (production.move_finished_ids and all(move.state == 'cancel' for move in production.move_finished_ids)):
                 production.state = 'cancel'
@@ -606,7 +606,7 @@ class MrpProduction(models.Model):
                             'workcenter_id': operation.workcenter_id.id,
                             'product_uom_id': production.product_uom_id.id,
                             'operation_id': operation.id,
-                            'state': 'ready',
+                            'state': 'blocked',
                         }]
                 workorders_dict = {wo.operation_id.id: wo for wo in production.workorder_ids.filtered(
                     lambda wo: wo.operation_id and wo.ids and wo.id not in deleted_workorders_ids)}
@@ -749,7 +749,7 @@ class MrpProduction(models.Model):
     @api.depends('company_id', 'bom_id', 'product_id', 'product_qty', 'product_uom_id', 'location_src_id', 'never_product_template_attribute_value_ids')
     def _compute_move_raw_ids(self):
         for production in self:
-            if production.state != 'draft' or self.env.context.get('skip_compute_move_raw_ids'):
+            if self.env.context.get('skip_compute_move_raw_ids') or production.state != 'draft':
                 continue
             list_move_raw = [Command.link(move.id) for move in production.move_raw_ids.filtered(lambda m: not m.bom_line_id)]
             if not production.bom_id and not production._origin.product_id:
@@ -776,7 +776,7 @@ class MrpProduction(models.Model):
     def _compute_move_finished_ids(self):
         production_with_move_finished_ids_to_unlink_ids = OrderedSet()
         for production in self:
-            if production.state != 'draft':
+            if production.state != 'draft' or production.move_finished_ids or production.move_byproduct_ids:
                 updated_values = {}
                 if production.date_finished:
                     updated_values['date'] = production.date_finished
@@ -1550,7 +1550,6 @@ class MrpProduction(models.Model):
         if not self.workorder_ids:
             return
         workorder_per_operation = {workorder.operation_id: workorder for workorder in self.workorder_ids}
-        workorder_boms = self.workorder_ids.operation_id.bom_id
         last_workorder_per_bom = defaultdict(lambda: self.env['mrp.workorder'])
         self.allow_workorder_dependencies = self.bom_id.allow_operation_dependencies
 
@@ -2057,6 +2056,8 @@ class MrpProduction(models.Model):
         moves_to_consume.write({'picked': True})
 
         workorders_to_cancel = self.env['mrp.workorder']
+        for workorder in self.workorder_ids:
+            workorder.duration_expected = workorder._get_duration_expected()
         for production in self:
             initial_qty = initial_qty_by_production[production]
             initial_workorder_remaining_qty = []
@@ -2099,7 +2100,7 @@ class MrpProduction(models.Model):
             productions_not_to_backorder = self
             productions_to_backorder = self.env['mrp.production']
         productions_not_to_backorder = productions_not_to_backorder.with_context(no_procurement=True)
-        self.workorder_ids.button_finish()
+        self.workorder_ids.with_context(bypass_qty_producing_update=True).button_finish()
 
         backorders = productions_to_backorder and productions_to_backorder._split_productions()
         backorders = backorders - productions_to_backorder
