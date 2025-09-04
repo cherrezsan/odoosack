@@ -633,6 +633,10 @@ class TestFrontend(TestFrontendCommon):
         """
         self.start_pos_tour("OrderSynchronisationTour")
 
+    def test_course_transfer(self):
+        setup_product_combo_items(self)
+        self.start_pos_tour('test_course_transfer', login="pos_user")
+
     def test_sync_lines_qty_update(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_sync_lines_qty_update')

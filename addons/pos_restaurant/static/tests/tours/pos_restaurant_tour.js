@@ -819,3 +819,33 @@ registry.category("web_tour.tours").add("test_preset_timing_restaurant_dialog", 
             Dialog.confirm(),
         ].flat(),
 });
+
+registry.category("web_tour.tours").add("test_course_transfer", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            FloorScreen.clickTable("5"),
+            ProductScreen.clickDisplayedProduct("Office Combo"),
+            combo.select("Combo Product 2"),
+            combo.select("Combo Product 4"),
+            combo.select("Combo Product 6"),
+            Dialog.confirm(),
+            ProductScreen.addCourse(),
+            ProductScreen.clickOrderline("Combo Product 2"),
+            ProductScreen.transferCourseTo("Course 2"),
+            {
+                content: "Check if entire combo is transfered to course 2",
+                trigger: ".pos", // dummy trigger
+                run: function () {
+                    const onlyCourse2 = window.posmodel
+                        .getOrder()
+                        .lines.every((x) => x.course_id.name === "Course 2");
+
+                    if (!onlyCourse2) {
+                        throw new Error("The entire combo must be transferred to Course 2.");
+                    }
+                },
+            },
+        ].flat(),
+});
