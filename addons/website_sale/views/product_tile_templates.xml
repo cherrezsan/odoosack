@@ -199,8 +199,8 @@
                 <t t-else="">
                     <t t-set="template_price_vals" t-value="get_product_prices(product)"/>
                     <div class="product_price" aria-label="Price information">
-                        <t t-set="prevent_sale" t-value="website._prevent_sale_product(
-                            product, not bool(template_price_vals['price_reduce'])
+                        <t t-set="prevent_sale" t-value="website._prevent_product_sale(
+                            product, not template_price_vals['price_reduce']
                         )"/>
                         <span
                             class="mb-0 fw-bold"

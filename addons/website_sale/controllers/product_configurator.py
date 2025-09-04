@@ -136,7 +136,7 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
             has_zero_price = float_is_zero(
                 basic_product_information['price'], precision_rounding=currency.rounding
             )
-            basic_product_information['can_be_sold'] = not request.website._prevent_sale_product(
+            basic_product_information['can_be_sold'] = not request.website._prevent_product_sale(
                 product_or_template, has_zero_price
             )
             # Don't compute the strikethrough price if there's a custom price (i.e. if `price_info`

@@ -645,7 +645,7 @@ class ProductTemplate(models.Model):
             combination_info['price'],
             precision_rounding=currency.rounding
         )
-        prevent_sale = website._prevent_sale_product(product_or_template, is_zero_price)
+        prevent_sale = website._prevent_product_sale(product_or_template, is_zero_price)
 
         combination_info.update({
             'prevent_sale': prevent_sale,
@@ -667,7 +667,8 @@ class ProductTemplate(models.Model):
             })
 
         if combination_info['hide_price']:
-            # If hide_price is True, do not send any price information
+            # If product is not allow to sale online and has zero price we don't want to send any
+            # price information regarding the product
             combination_info['compare_list_price'] = 0
 
         return combination_info
@@ -967,7 +968,7 @@ class ProductTemplate(models.Model):
         self.ensure_one()
         if not self.filtered_domain(self.env['website']._product_domain()):
             return False
-        return not request.website._prevent_sale_product(self, not bool(self._get_contextual_price()))
+        return not request.website._prevent_product_sale(self, not self._get_contextual_price())
 
     @api.model
     def _get_configurator_display_price(

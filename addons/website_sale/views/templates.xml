@@ -2138,7 +2138,7 @@
                                     >
                                         <div
                                             id="contact_us_wrapper"
-                                            t-attf-class="d-flex my-4 oe_structure oe_structure_solo #{_div_classes}"
+                                            t-attf-class="d-flex oe_structure oe_structure_solo #{_div_classes}"
                                         >
                                             <section
                                                 class="s_text_block"
