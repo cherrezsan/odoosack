@@ -22,13 +22,12 @@
     </t>
     <!-- ───────────────── Header ───────────────── -->
     <t t-name="PurchaseSuggest.SearchPanel.Header">
-        <div class="d-flex pb-2 mt-3">
+        <div name="search_panel_suggestion" class="d-flex pb-2 mt-3">
             <header class=" text-uppercase cursor-default" t-att-title="tooltipTitle">
                 <i class="fa fa-lg fa-lightbulb-o text-primary me-2"/>
                 <b class="me-2">Suggest</b>
             </header>
             <div class="d-flex align-items-center ms-auto">
-                <span class="me-2">Activate</span>
                 <div name="search-suggest-toggle" class="form-check form-switch mb-0">
                     <input
                         class="form-check-input"

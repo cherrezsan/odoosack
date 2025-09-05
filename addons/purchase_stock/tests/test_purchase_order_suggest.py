@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from datetime import datetime, timedelta
+from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
 from odoo import Command, fields
@@ -365,7 +365,7 @@ class TestPurchaseOrderSuggest(PurchaseTestCommon, HttpCase):
         today = fields.Datetime.now()
         self.env['stock.quant']._update_available_quantity(self.product_1, self.stock_location, 12)
         # Do a delivery in the past.
-        self._create_and_process_delivery_at_date([(self.product_1, 12)], date=today - timedelta(days=10))
+        self._create_and_process_delivery_at_date([(self.product_1, 12)], date=today - relativedelta(days=10))
 
         # Create a new PO for the vendor then check suggest wizard estimed price.
         po = self.env['purchase.order'].create({'partner_id': self.partner_1.id})

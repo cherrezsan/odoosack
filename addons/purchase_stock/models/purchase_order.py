@@ -123,7 +123,7 @@ class PurchaseOrder(models.Model):
             'vendor_name': self.partner_id.display_name,
             'vendor_suggest_days': self.partner_id.suggest_days,
             'vendor_suggest_based_on': self.partner_id.suggest_based_on,
-            'vendo_suggest_percent': self.partner_id.suggest_percent,
+            'vendor_suggest_percent': self.partner_id.suggest_percent,
             'po_state': self.state,
         }
 
@@ -138,9 +138,11 @@ class PurchaseOrder(models.Model):
             domain = fields.Domain.AND([domain, self.env.context.get('domain')])
         products = self.env['product.product'].with_context(suggest_ctx).search(domain)
 
-        po.partner_id.suggest_days = suggest_ctx.get('suggest_days')
-        po.partner_id.suggest_based_on = suggest_ctx.get('suggest_based_on')
-        po.partner_id.suggest_percent = suggest_ctx.get('suggest_percent')
+        po.partner_id.write({
+            'suggest_days': suggest_ctx.get('suggest_days'),
+            'suggest_based_on': suggest_ctx.get('suggest_based_on'),
+            'suggest_percent': suggest_ctx.get('suggest_percent'),
+        })
 
         po_lines_commands = []
         for product in products:
