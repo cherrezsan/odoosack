@@ -265,7 +265,7 @@ export class Builder extends Component {
     }
 
     get displayOnlyCustomizeTab() {
-        return !!this.props.config.customizeTab;
+        return this.props.config.isTranslationMode;
     }
 
     getInvisibleSelector(isMobile = this.props.isMobile) {

@@ -60,12 +60,9 @@ test("systray in translate mode", async () => {
     expect(".o_popover .o_edit_website_dropdown_item:contains('Edit')").toHaveCount(1);
 });
 
-test("snippets menu in translate mode", async () => {
+test("hide snippets menu in translate mode", async () => {
     await setupSidebarBuilderForTranslation({ websiteContent: `<h1> Homepage </h1>` });
-    expect(".o-snippets-tabs button:contains('Blocks')").toHaveAttribute("disabled");
-    expect(".o-snippets-tabs button:contains('THEME')").toHaveAttribute("disabled");
-    expect(".o-snippets-tabs button:contains('Style')").toHaveClass("active");
-    expect(".o-snippets-tabs button:contains('Style')").not.toHaveAttribute("disabled");
+    expect(".o-snippets-tabs").toHaveCount(0);
 });
 
 test("invisible elements in translate mode", async () => {
