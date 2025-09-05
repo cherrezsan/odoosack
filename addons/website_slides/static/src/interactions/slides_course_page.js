@@ -211,7 +211,6 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
     setup() {
         super.setup();
         this.dialog = this.services.dialog;
-        this.slidesService = this.services.website_slides;
         this.data = this.slidesService.data;
         this.slides = this.data.slides;
         this.quiz = this.data.quiz;
@@ -264,6 +263,7 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
      * If the slide doesn't need to fetch any content, return a resolved deferred
      */
     fetchSlideContent() {
+//        TODO: Is isQuiz useful ? I thought it was true when there was a quiz on the slide (not only when category === "quiz")
         if (this.slide.category === "article" && !this.slide.isQuiz) {
             return this.fetchHtmlContent();
         }
@@ -281,7 +281,7 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
     }
 
     /**
-     * Extend the slide data list to add informations about rendering method, and other
+     * Extend the slide data list to add information about rendering method, and other
      * specific values according to their slide_category.
      */
     preprocessSlideData(slidesDataList) {
@@ -320,13 +320,11 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
             // technical settings for the Fullscreen to work
             let autoSetDone = false;
             if (!slideData.hasQuestion) {
-                if (["infographic", "document", "article"].includes(slideData.category)) {
-                    autoSetDone = true; // images, documents (local + external) and articles are marked as completed when opened
-                } else if (
-                    slideData.category === "video" &&
-                    slideData.videoSourceType === "google_drive"
-                ) {
-                    autoSetDone = true; // google drive videos do not benefit from the YouTube integration and are marked as completed when opened
+                // images, documents (local + external) and articles are marked as completed when opened
+                // google drive videos do not benefit from the YouTube integration and are marked as completed when opened
+                if (["infographic", "document", "article"].includes(slideData.category)
+                    || (slideData.category === "video" && slideData.videoSourceType === "google_drive")) {
+                    autoSetDone = true;
                 }
             }
             slideData.autoSetDone = autoSetDone;
@@ -353,7 +351,7 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
     }
 
     /**
-     * Render the current slide content using specific mecanism according to slide category:
+     * Render the current slide content using specific mechanism according to slide category:
      * - simply append content (for article)
      * - template rendering (for image, document, ....)
      * @returns {Boolean} true if rendered
@@ -373,27 +371,13 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
             if (slide.category === "quiz" || slide.isQuiz) {
                 this.renderAt("slide.slide.quiz", this.data, contentEl);
             } else if (["document", "infographic"].includes(slide.category)) {
-                contentEl.replaceChildren();
                 this.renderAt("website.slides.fullscreen.content", this, contentEl);
-            } else if (slide.category === "video" && slide.videoSourceType === "youtube") {
-                this.renderAt("website.slides.fullscreen.video.youtube", this, contentEl);
-            } else if (slide.category === "video" && slide.videoSourceType === "vimeo") {
-                this.renderAt("website.slides.fullscreen.video.vimeo", this, contentEl);
-            } else if (slide.category === "video" && slide.videoSourceType === "google_drive") {
-                contentEl.replaceChildren();
-                this.renderAt("website.slides.fullscreen.video.google_drive", this, contentEl);
+            } else if (slide.category === "video") {
+                this.renderAt(`website.slides.fullscreen.video.${slide.videoSourceType}`, this, contentEl);
             } else if (slide.category === "article") {
                 const containerEl = document.createElement("div");
-                for (const className of [
-                    "o_wslide_fs_article_content",
-                    "bg-white",
-                    "block",
-                    "w-100",
-                    "overflow-auto",
-                    "p-3",
-                ]) {
-                    containerEl.classList.add(className);
-                }
+                containerEl.classList.add(
+                    "o_wslide_fs_article_content", "bg-white", "block", "w-100", "overflow-auto", "p-3");
                 insertHtmlContent(this, slide.htmlContent, containerEl, "beforeend");
                 this.insert(containerEl, contentEl);
             }
@@ -405,30 +389,29 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
     }
 
     async onSlideChange() {
-        const slide = this.slide;
         this.pushUrlState();
         await this.waitFor(this.fetchSlideContent());
         await this.waitFor(this.slidesService.fetchQuiz());
 
         // render content
         const websiteName = document.title.split(" | ")[1]; // get the website name from title
-        document.title = websiteName ? slide.name + " | " + websiteName : slide.name;
+        document.title = websiteName ? this.slide.name + " | " + websiteName : this.slide.name;
         if (uiUtils.getSize() < SIZES.MD) {
             this.toggleSidebar(); // hide sidebar when small device screen
         }
         this.renderSlide();
-        if (slide.autoSetDone && !this.user.public) {
+        if (this.slide.autoSetDone && !this.user.public) {
             // no useless RPC call
-            if (slide.category === "document") {
+            if (this.slide.category === "document") {
                 // only set the slide as completed after iFrame is loaded to avoid concurrent execution with 'embedUrl' controller
                 this.addListener(
                     this.el.querySelector("iframe.o_wslides_iframe_viewer"),
                     "load",
-                    () => this.toggleSlideCompleted(slide),
+                    () => this.toggleSlideCompleted(this.slide),
                     { once: true }
                 );
             } else {
-                return this.toggleSlideCompleted(slide);
+                return this.toggleSlideCompleted(this.slide);
             }
         }
     }
@@ -470,16 +453,15 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
     }
 
     onShareSlideClick() {
-        const slide = this.slide;
         this.dialog.add(SlideShareDialog, {
-            category: slide.category,
-            documentMaxPage: slide.category == "document" && this.getDocumentMaxPage(),
-            emailSharing: slide.emailSharing,
-            embedCode: slide.embedCode || "",
-            id: slide.id,
+            category: this.slide.category,
+            documentMaxPage: this.slide.category == "document" && this.getDocumentMaxPage(),
+            emailSharing: this.slide.emailSharing,
+            embedCode: this.slide.embedCode || "",
+            id: this.slide.id,
             isFullscreen: true,
-            name: slide.name,
-            url: slide.websiteShareUrl,
+            name: this.slide.name,
+            url: this.slide.websiteShareUrl,
         });
     }
 
@@ -491,10 +473,9 @@ export class WebsiteSlidesCoursePageFullscreen extends WebsiteSlidesCoursePage {
     }
 
     extractChannelData() {
-        const data = this.el.dataset;
         return {
-            id: Number(data.channelId),
-            enroll: data.channelEnroll,
+            id: Number(this.el.dataset.channelId),
+            enroll: this.el.dataset.channelEnroll,
         };
     }
 
