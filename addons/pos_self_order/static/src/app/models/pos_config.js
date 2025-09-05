@@ -5,4 +5,8 @@ patch(PosConfig.prototype, {
     get displayBigTrackingNumber() {
         return true;
     },
+
+    getReceiptLogoUrl() {
+        return "/pos-self-order/receipt_logo?access_token=" + this.access_token;
+    },
 });

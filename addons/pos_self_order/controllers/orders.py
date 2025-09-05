@@ -240,6 +240,11 @@ class PosSelfOrderController(http.Controller):
         preset = pos_config.env['pos.preset'].browse(preset_id)
         return preset.get_available_slots()
 
+    @http.route('/pos-self-order/receipt_logo', auth='public', type='http', readonly=True)
+    def get_receipt_logo(self, access_token):
+        pos_config = self._verify_pos_config(access_token)
+        return request.env['ir.binary']._get_image_stream_from(pos_config.company_id.partner_id, 'image_256').get_response()
+
     def _get_order_prices(self, lines):
         amount_untaxed = sum(lines.mapped('price_subtotal'))
         amount_total = sum(lines.mapped('price_subtotal_incl'))

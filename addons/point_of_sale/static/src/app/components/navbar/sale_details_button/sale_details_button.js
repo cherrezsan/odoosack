@@ -15,6 +15,7 @@ export async function handleSaleDetails(pos, hardwareProxy, dialog) {
         Object.assign({}, saleDetails, {
             date: new Date().toLocaleString(),
             pos: pos,
+            logoUrl: pos.getReceiptLogoUrl(),
             formatCurrency: pos.env.utils.formatCurrency,
         })
     );

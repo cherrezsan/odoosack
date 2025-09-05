@@ -1,5 +1,6 @@
 import { registry } from "@web/core/registry";
 import { Base } from "./related_models";
+import { imageUrl } from "@web/core/utils/urls";
 
 export class PosConfig extends Base {
     static pythonModel = "pos.config";
@@ -51,6 +52,10 @@ export class PosConfig extends Base {
 
     get displayTrackingNumber() {
         return this.module_pos_restaurant;
+    }
+
+    getReceiptLogoUrl() {
+        return imageUrl("res.partner", this.company_id.partner_id.id, "image_256");
     }
 }
 
