@@ -38,7 +38,9 @@ publicWidget.registry.websiteProfile = publicWidget.Widget.extend({
     /**
      * @private
      */
-    _onCloseValidatedEmailClick: function () {
+    _onCloseValidatedEmailClick: function (ev) {
+        ev.preventDefault();
+        $(ev.currentTarget).closest('.alert').alert('close'); // dismiss success banner
         this.rpc('/profile/validate_email/close');
     },
 });

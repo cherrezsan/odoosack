@@ -60,6 +60,7 @@ class WebsiteProfile(http.Controller):
             'is_public_user': request.website.is_public_user(),
             'validation_email_sent': request.session.get('validation_email_sent', False),
             'validation_email_done': request.session.get('validation_email_done', False),
+            'email_validation_banner_closed': request.session.get('email_validation_banner_closed', False),
         }
         return values
 
@@ -305,5 +306,5 @@ class WebsiteProfile(http.Controller):
 
     @http.route('/profile/validate_email/close', type='json', auth='public', website=True)
     def validate_email_done(self, **kwargs):
-        request.session['validation_email_done'] = False
+        request.session['email_validation_banner_closed'] = True
         return True
