@@ -6,11 +6,10 @@ export class ProductCatalogPurchaseSuggestKanbanRecord extends ProductCatalogKan
     setup() {
         super.setup();
         this.suggest = useEnv().suggest;
-        this._debouncedKanbanReload = useEnv()._debouncedKanbanReload;
+        this._kanbanReload = useEnv()._kanbanReload;
     }
 
-    /* Highlights product card if suggest_qty > 0,
-     * hiding suggest line if suggest_qty == qty in PO */
+    // Highlights product card if suggest_qty > 0, hiding suggest line if suggest_qty == qty in PO
     getRecordClasses(...args) {
         const classes = super.getRecordClasses(args) || "";
         const catalogData = this.productCatalogData || {};

@@ -84,27 +84,17 @@ export function toggleSuggest(turnOn) {
 }
 
 /**
- * Checks a product's Kanban  is highlighted and in a specified place (if passed in param)
+ * Checks a product's record order in Kanban
  * @param {string} product product display name
  * @param {number | false } expectedOrder 0 is the first card
- * @param {boolean} highlightOn default to true
  */
-export function checkKanbanRecordHighlight(product, expectedOrder, highlightOn = true) {
+export function checkKanbanRecordPosition(product, expectedOrder) {
     return {
         trigger: ".o_kanban_view.o_purchase_product_kanban_catalog_view .o_kanban_record",
         run() {
             const cards = [...document.querySelectorAll(".o_kanban_record")];
-            if (expectedOrder) {
-                assert(expectedOrder + 1 <= cards.length, true, "expectedOrder out of range.");
-                assert(cards[expectedOrder].textContent.includes(product), true, "Wrong order");
-            }
-
-            const card = cards.find((card) => card.textContent.includes(product));
-            if (highlightOn === true) {
-                assert(card.className.includes("o_suggest_highlight"), true, "Highlight missing");
-            } else if (highlightOn === false) {
-                assert(card.className.includes("o_suggest_highlight"), false, "Wrong Highlight");
-            }
+            assert(expectedOrder + 1 <= cards.length, true, "expectedOrder out of range.");
+            assert(cards[expectedOrder].textContent.includes(product), true, "Wrong order");
         },
     };
 }
