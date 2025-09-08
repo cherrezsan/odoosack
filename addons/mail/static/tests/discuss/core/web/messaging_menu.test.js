@@ -34,10 +34,22 @@ test("can make DM chat in mobile", async () => {
     pyEnv["res.users"].create({ partner_id: partnerId });
     await start();
     await openDiscuss();
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
     await contains("button.active", { text: "Notifications" });
     await click("button", { text: "Chats" });
     await click(".o-mail-DiscussSearch-inputContainer");
+||||||| 9c9b0c99d6c91ce7c5687fa902b54fe0970dd366
+    await contains("button.active", { text: "Inbox" });
+    await click("button", { text: "Chat" });
+    await click("button", { text: "Start a conversation" });
+=======
+    await contains("button.active", { text: "Inbox" });
+    await click("button", { text: "Chat" });
+    await click("button", { text: "Start a conversation" });
+    await contains(".o_command_name", { count: 5 });
+>>>>>>> 458c9ab86fc8baedc619529ce6d783908573cd03
     await insertText("input[placeholder='Search a conversation']", "Gandalf");
+    await contains(".o_command_name", { count: 3 });
     await click(".o_command_name", { text: "Gandalf" });
     await contains(".o-mail-ChatWindow", { text: "Gandalf" });
 });
@@ -48,11 +60,23 @@ test("can search channel in mobile", async () => {
     pyEnv["discuss.channel"].create({ name: "Gryffindors" });
     await start();
     await openDiscuss();
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
     await contains("button.active", { text: "Notifications" });
     await click("button", { text: "Channels" });
     await click(".o-mail-DiscussSearch-inputContainer");
+||||||| 9c9b0c99d6c91ce7c5687fa902b54fe0970dd366
+    await contains("button.active", { text: "Inbox" });
+    await click("button", { text: "Channel" });
+    await click("button", { text: "Start a conversation" });
+=======
+    await contains("button.active", { text: "Inbox" });
+    await click("button", { text: "Channel" });
+    await click("button", { text: "Start a conversation" });
+    await contains(".o_command_name", { count: 5 });
+>>>>>>> 458c9ab86fc8baedc619529ce6d783908573cd03
     await insertText("input[placeholder='Search a conversation']", "Gryff");
-    await click("a", { text: "Gryffindors" });
+    await contains(".o_command_name", { count: 3 });
+    await click(".o_command_name", { text: "Gryffindors" });
     await contains(".o-mail-ChatWindow div[title='Gryffindors']");
 });
 
