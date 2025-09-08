@@ -206,6 +206,14 @@ class AccountMove(models.Model):
                 return partner_validation
         self._l10n_in_lock_invoice()
         generate_json = self._l10n_in_edi_generate_invoice_json()
+        request_json_dump = json.dumps(generate_json)
+        request_json_name = "%s_request_einvoice_.json" % (self.name.replace("/", "_"))
+        self.env['ir.logging']._l10n_in_log_message(
+            name=f'{self._name}({self.id})',
+            path='/l10n_in_edi/1/generate',
+            message='E-invoice request sent to Government',
+            func='_l10n_in_edi_send_invoice',
+        )
         response = self._l10n_in_edi_connect_to_server(
             url_end_point='generate',
             json_payload=generate_json
@@ -216,6 +224,12 @@ class AccountMove(models.Model):
             if '2150' in error_codes:
                 # Get IRN by details in case of IRN is already generated
                 # this happens when timeout from the Government portal but IRN is generated
+                self.env['ir.logging']._l10n_in_log_message(
+                    name=f'{self._name}({self.id})',
+                    path='/l10n_in_edi/1/getirnbydocdetails',
+                    message='Get E-invoice when duplicate IRN is generated',
+                    func='_l10n_in_edi_send_invoice',
+                )
                 response = self._l10n_in_edi_connect_to_server(
                     url_end_point='getirnbydocdetails',
                     params={
@@ -297,6 +311,16 @@ class AccountMove(models.Model):
             'mimetype': 'application/json',
             'company_id': self.company_id.id,
         })
+        # Request attachment
+        self.env["ir.attachment"].create({
+            'name': request_json_name,
+            'raw': request_json_dump.encode(),
+            'res_model': self._name,
+            'res_field': 'l10n_in_edi_attachment_file',
+            'res_id': self.id,
+            'mimetype': 'application/json',
+            'company_id': self.company_id.id,
+        })
         self.l10n_in_edi_status = 'sent'
         message = []
         for partner in partners:
@@ -323,6 +347,14 @@ class AccountMove(models.Model):
             "CnlRsn": self.l10n_in_edi_cancel_reason,
             "CnlRem": self.l10n_in_edi_cancel_remarks,
         }
+        cancel_json_dump = json.dumps(cancel_json)
+        cancel_json_name = "%s_request_cancel_einvoice.json" % (self.name.replace("/", "_"))
+        self.env['ir.logging']._l10n_in_log_message(
+            name=f'{self._name}({self.id})',
+            path='/l10n_in_edi/1/cancel',
+            message='E-invoice cancellation request sent to Government',
+            func='l10n_in_edi_cancel_invoice',
+        )
         response = self._l10n_in_edi_connect_to_server(url_end_point='cancel', json_payload=cancel_json)
         # Creating a lambda function so it fetches the odoobot id only when needed
         _get_odoobot_id = (
@@ -367,6 +399,15 @@ class AccountMove(models.Model):
                     'res_id': self.id,
                     'mimetype': 'application/json',
                 })
+            # Cancellation request attachment
+            self.env['ir.attachment'].create({
+                'name': cancel_json_name,
+                'raw': cancel_json_dump.encode(),
+                'res_model': self._name,
+                'res_field': 'l10n_in_edi_attachment_file',
+                'res_id': self.id,
+                'mimetype': 'application/json',
+            })
             self.message_post(author_id=_get_odoobot_id(self), body=_(
                 "E-Invoice has been cancelled successfully. "
                 "Cancellation Reason: %(reason)s and Cancellation Remark: %(remark)s",

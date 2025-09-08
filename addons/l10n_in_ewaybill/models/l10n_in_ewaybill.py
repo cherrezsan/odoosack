@@ -485,6 +485,21 @@ class L10nInEwaybill(models.Model):
             'cancelRsnCode': int(self.cancel_reason),
             'cancelRmrk': self.cancel_remarks,
         }
+        self.env['ir.attachment'].create({
+            'name': 'ewaybill_cancel_request.json',
+            'mimetype': 'application/json',
+            'raw': json.dumps(cancel_json),
+            'res_model': self._name,
+            'res_field': 'attachment_file',
+            'res_id': self.id,
+            'company_id': self.company_id.id
+        })
+        self.env['ir.logging']._l10n_in_log_message(
+            name=f'{self._name}({self.id})',
+            path='/l10n_in_edi_ewaybill/1/cancel',
+            message='E-invoice cancellation request sent to Government',
+            func='_ewaybill_cancel',
+        )
         ewb_api = EWayBillApi(self.company_id)
         if self.error_message and self.blocking_level == 'error':
             self.message_post(body=_(
@@ -515,9 +530,25 @@ class L10nInEwaybill(models.Model):
         self.ensure_one()
         self._log_retry_message_on_generate()
         ewb_api = EWayBillApi(self.company_id)
+        generate_json = self._ewaybill_generate_direct_json()
+        self.env['ir.attachment'].create({
+            'name': 'ewaybill_request.json',
+            'mimetype': 'application/json',
+            'raw': json.dumps(generate_json),
+            'res_model': self._name,
+            'res_field': 'attachment_file',
+            'res_id': self.id,
+            'company_id': self.company_id.id
+        })
+        self.env['ir.logging']._l10n_in_log_message(
+            name=f'{self._name}({self.id})',
+            path='/l10n_in_edi_ewaybill/1/generate',
+            message='E-invoice request sent to Government',
+            func='_generate_ewaybill',
+        )
         self._lock_ewaybill()
         try:
-            response = ewb_api._ewaybill_generate(self._ewaybill_generate_direct_json())
+            response = ewb_api._ewaybill_generate(generate_json)
         except EWayBillError as error:
             self._handle_error(error)
             return False

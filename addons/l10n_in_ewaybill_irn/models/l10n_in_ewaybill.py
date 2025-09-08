@@ -79,8 +79,18 @@ class L10nInEwaybill(models.Model):
         self.ensure_one()
         self._log_retry_message_on_generate()
         self._lock_ewaybill()
+        generate_json = self._ewaybill_generate_irn_json()
+        self.env['ir.attachment'].create({
+            'name': "ewaybill_request.json",
+            'mimetype': 'application/json',
+            'raw': json.dumps(generate_json),
+            'res_model': self._name,
+            'res_field': 'attachment_file',
+            'res_id': self.id,
+            'company_id': self.company_id.id
+        })
         try:
-            response = self._ewaybill_generate_by_irn(self._ewaybill_generate_irn_json())
+            response = self._ewaybill_generate_by_irn(generate_json)
         except EWayBillError as error:
             self._handle_error(error)
             return False
@@ -128,6 +138,12 @@ class L10nInEwaybill(models.Model):
                     )
                 }]
             })
+        self.env['ir.logging']._l10n_in_log_message(
+            name=f'{self._name}({self.id})',
+            path='/l10n_in_edi/1/get_ewaybill_by_irn',
+            message='Get Ewaybill details using IRN',
+            func='_ewaybill_generate_by_irn',
+        )
         response = self.account_move_id._l10n_in_edi_connect_to_server(
             url_end_point='generate_ewaybill_by_irn',
             json_payload=json_payload
@@ -144,6 +160,12 @@ class L10nInEwaybill(models.Model):
                 response = self.account_move_id._l10n_in_edi_connect_to_server(
                     url_end_point='get_ewaybill_by_irn',
                     params={"irn": self._get_edi_irn_number()}
+                )
+                self.env['ir.logging']._l10n_in_log_message(
+                    name=f'{self._name}({self.id})',
+                    path='/l10n_in_edi/1/get_ewaybill_by_irn',
+                    message='Get Ewaybill details using IRN',
+                    func='_ewaybill_generate_by_irn',
                 )
                 response.update({
                     'odoo_warning': [{
