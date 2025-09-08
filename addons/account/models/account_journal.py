@@ -259,6 +259,24 @@ class AccountJournal(models.Model):
     def _compute_display_alias_fields(self):
         self.display_alias_fields = self.env['mail.alias.domain'].search_count([], limit=1)
 
+    @api.constrains('code', 'invoice_reference_model')
+    def _check_alphanumeric_code_for_euro_ref(self):
+        """
+        Ensures that the journal's short code only contains alphanumeric characters
+        (Unicode letters or digits) when the European structured payment reference
+        (ISO 11649) is used. Non-Latin letters (e.g. Greek) are allowed; punctuation
+        and symbols are rejected.
+        """
+        for journal in self:
+            if journal.invoice_reference_model != 'euro' or not journal.code:
+                continue
+            # Use Unicode alphanumeric check to allow letters from other scripts
+            if not journal.code.isalnum():
+                raise ValidationError(_(
+                    "The journal short code '%(code)s' is invalid. It must contain only letters and digits when the Communication Standard is set to 'European'.",
+                    code=journal.code
+                ))
+
     @api.depends('type', 'company_id')
     def _compute_code(self):
         cache = defaultdict(list)

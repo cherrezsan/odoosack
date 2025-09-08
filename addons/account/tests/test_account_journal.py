@@ -33,6 +33,27 @@ class TestAccountJournal(AccountTestInvoicingCommon):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             journal_bank.default_account_id.currency_id = self.company_data['currency']
 
+    def test_constraint_alphanumeric_code_for_euro_ref(self):
+        """
+        Test that a journal's short code must be alphanumeric if its
+        communication standard is set to 'European' (ISO 11649).
+        """
+        journal = self.company_data['default_journal_sale']
+        journal.invoice_reference_model = 'euro'
+
+        # Should fail with a non-alphanumeric code
+        with self.assertRaises(ValidationError, msg="A journal code with a special characters should not be allowed for the 'euro' reference type."):
+            journal.code = 'INV-'
+
+        # Should succeed with an alphanumeric code
+        journal.code = 'INV'
+        self.assertEqual(journal.code, 'INV', "An alphanumeric journal code should be allowed.")
+
+        # Should also succeed if the reference type is not 'euro'
+        journal.invoice_reference_model = 'odoo'
+        journal.code = 'INV-'
+        self.assertEqual(journal.code, 'INV-', "A non-alphanumeric code should be allowed for other reference types.")
+
     def test_changing_journal_company(self):
         ''' Ensure you can't change the company of an account.journal if there are some journal entries '''
 
@@ -347,8 +368,9 @@ class TestAccountJournalAlias(AccountTestInvoicingCommon, MailCommon):
             journal=journal_latin,
         )
 
+        expected_id = str(invoice_non_latin.journal_id.id)
         ref_parts_non_latin = invoice_non_latin.payment_reference.split()
-        self.assertEqual(ref_parts_non_latin[1][:3], str(invoice_non_latin.journal_id.id), "The reference should start with " + str(invoice_non_latin.journal_id.id))
+        self.assertEqual(ref_parts_non_latin[1][:len(expected_id)], str(invoice_non_latin.journal_id.id), "The reference should start with " + str(invoice_non_latin.journal_id.id))
 
         ref_parts_latin = invoice_latin.payment_reference.split()
         self.assertIn(ref_parts_latin[1][:3], latin_code, f"Expected journal code '{latin_code}' in second part of reference")
