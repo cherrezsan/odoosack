@@ -1,7 +1,14 @@
 import { ProductCatalogKanbanRecord } from "@product/product_catalog/kanban_record";
 import { ProductCatalogPurchaseSuggestOrderLine } from "./purchase_order_line";
+import { useEnv } from "@odoo/owl";
 
 export class ProductCatalogPurchaseSuggestKanbanRecord extends ProductCatalogKanbanRecord {
+    setup() {
+        super.setup();
+        this.suggest = useEnv().suggest;
+        this._debouncedKanbanReload = useEnv()._debouncedKanbanReload;
+    }
+
     /* Highlights product card if suggest_qty > 0,
      * hiding suggest line if suggest_qty == qty in PO */
     getRecordClasses(...args) {
@@ -21,5 +28,9 @@ export class ProductCatalogPurchaseSuggestKanbanRecord extends ProductCatalogKan
         // Add suggested_qty or pricelist_min_qty (the greater one) if positive, otherwise add 1.
         const { min_qty = 1, suggested_qty = 0 } = this.productCatalogData;
         super.addProduct(Math.max(min_qty, suggested_qty, 1));
+    }
+
+    async updateQuantity(quantity) {
+        await super.updateQuantity(quantity);
     }
 }

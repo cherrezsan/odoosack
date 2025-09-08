@@ -6,8 +6,8 @@ import { useBus } from "@web/core/utils/hooks";
 /* Controller reacts to most UI events on product catalog view (eg. next page, filters, suggestion changes),
  * pass suggestion inputs to backend through context, and reorders kanban records based on backend computations.
  * Eg. Toggle suggest OFF -> loose suggest ctx -> product.suggested_qty set to 0 -> re-render normal catalog
- * Context passed to product.product AND purchase.order because record card is based both on
- * product.product (eg. monthly demand, forecast) and purchase.order (card highlighted, Add button) */
+ * Context passed to product.product AND purchase.order (see ./kaban_model.js) because record card is based on
+ * both product.product (eg. monthly demand, forecast) and purchase.order (card highlighted, Add button) */
 export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanbanController {
     setup() {
         super.setup();
@@ -21,6 +21,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             digits: this.props.context.product_catalog_digits,
             vendorName: this.props.context.vendor_name,
             suggestToggle: this._loadSuggestToggleState(),
+            inOrderFilterOn: false,
         });
 
         onWillStart(async () => {
@@ -69,12 +70,17 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
         );
 
         // Recompute Kanban on filter changes (incl. sidebar category filters)
-        // using searchModel reload mechanisms (to which we pas context)
+        // IMPROVE: 2x network call as the searchModel also triggers a reload
+        // --> either cancel search reload or try to make it activate suggest
+        // logic (like I did with reordering onRendered but harder for compute)
         useBus(this.env.searchModel, "update", () => {
             this.env.searchModel.globalContext = this._getCatalogContext(); // so compute has the correct context
             if (this.state.suggestToggle.isOn) {
                 this.model.config.domain = this.env.searchModel.domain;
                 this._computeTotalEstimatedPrice();
+                this.state.inOrderFilterOn = this.env.searchModel.searchDomain.some(
+                    (leaf) => leaf[0] === "is_in_purchase_order" && leaf[2] === true
+                ); // Flag for outOfSync issues in Kanban Record
             }
             this._kanbanReload();
         });
@@ -94,6 +100,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
         useSubEnv({
             suggest: this.state,
             addAllProducts: onAddAll,
+            _debouncedKanbanRecompute: this._debouncedKanbanRecompute,
         });
     }
 
@@ -113,20 +120,6 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             (sum, p) => sum + Number(p.suggest_estimated_price || 0),
             0
         );
-    }
-
-    /**
-     * Removes inOrderFilter from domain key in passed context, preventing circular domain issues
-     * (ie. AddAll impacts what goes in order but shouldn't be impacted by what is in order)
-     * Improve: Assumes filters are always added as & in domains. (OR Domain.all would alter logic)
-     * Simply removing inOrderFilter before "Add All" doesn't work due to SearchModel update trigger
-     */
-    _filter_add_all_ctx(ctx) {
-        const domain_all = ["id", "!=", 0];
-        ctx.domain = Array.from(ctx.domain, (el) =>
-            el[0] === "is_in_purchase_order" && el[1] === "=" && el[2] === true ? domain_all : el
-        );
-        return ctx;
     }
 
     /**

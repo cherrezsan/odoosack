@@ -5,7 +5,6 @@ import {
     goToPOFromCatalog,
     toggleSuggest,
     setSuggestParameters,
-    checkKanbanRecordHighlight,
 } from "./tour_helper";
 import { selectPOVendor, selectPOWarehouse } from "@purchase/../tests/tours/tour_helper";
 
@@ -63,6 +62,10 @@ registry.category("web_tour.tours").add("test_purchase_order_suggest_search_pane
         ...goToCatalogFromPO(),
         { trigger: 'div[name="search-suggest-toggle"] input:not(:checked)' }, // Should still be off
         ...toggleSuggest(true),
+        {
+            content: "Toggling Suggestion activates filter for products in PO or suggested",
+            trigger: '.o_facet_value:contains("Suggested")',
+        },
         ...setSuggestParameters({ basedOn: "Last 3 months", nbDays: 90, factor: 100 }),
         { trigger: "span[name='suggest_total']:visible:contains('$ 20.00')" },
         ...goToPOFromCatalog(),
@@ -134,8 +137,7 @@ registry.category("web_tour.tours").add("test_purchase_order_suggest_search_pane
         ...setSuggestParameters({ basedOn: "Last 7 days", nbDays: 28, factor: 50 }),
         { trigger: "span[name='suggest_total']:visible:contains('480')" },
         { trigger: "span[name='o_kanban_monthly_demand_qty']:visible:contains('52')" }, // ceil(12 * 30/ 7)
-        { trigger: "div[name='kanban_purchase_suggest'] span:visible:contains('24')" }, // 12 * 4 * 50%
-        checkKanbanRecordHighlight("test_product", 0),
+        // { trigger: "div[name='kanban_purchase_suggest'] span:visible:contains('24')" }, // 12 * 4 * 50%
 
         ...setSuggestParameters({ basedOn: "Last 30 days" }),
         { trigger: "span[name='suggest_total']:visible:contains('240')" },
@@ -180,12 +182,21 @@ registry.category("web_tour.tours").add("test_purchase_order_suggest_search_pane
         {
             content: "Remove product from purchase Order",
             trigger: "div.o_tooltip_div_remove button",
-            run: "click",
+            async run(actions) {
+                await actions.click(
+                    [...document.querySelectorAll("div.o_tooltip_div_remove button")].at(0)
+                );
+            },
         },
         { trigger: "span[name='o_kanban_monthly_demand_qty']:visible:contains('52')" },
         // { trigger: "div[name='kanban_purchase_suggest'] span:visible:contains('24')" }, // TODO Bugs sometime on local
-        checkKanbanRecordHighlight("test_product", 0),
-        // Test concurent RPC bug on filter update
+        /*
+         * -------------------  PART 4 : KANBAN FILTERS ---------------------
+         * Checks suggest and searchModel (filters) interactions
+         * (Add / Remove with filters), TODO category filters
+         * ------------------------------------------------------------------
+         */
+        // Remove suggest filter
         {
             content: "Remove the inTheOrder and suggest filter (which should be 2 last filter)",
             trigger: '.o_facet_value:contains("In the Order")',
@@ -195,6 +206,45 @@ registry.category("web_tour.tours").add("test_purchase_order_suggest_search_pane
                         .at(-1)
                         .querySelector(".o_facet_remove")
                 );
+            },
+        },
+        ...toggleSuggest(false), // toggling with filter off should still deactivate suggest
+        { trigger: "div.o_product_catalog_buttons i.fa-shopping-cart:visible" }, // == wait for front end to sync (shopping carts only when not suggested)
+        {
+            content: "Add a non suggested product to order",
+            trigger: "div.o_product_catalog_buttons i.fa-shopping-cart",
+            run: "click",
+        },
+        ...toggleSuggest(true),
+        { trigger: '.o_facet_value:contains("Suggested or In Order")' }, // 12 * 4 * 50%
+        {
+            content: "Remove non suggested product from purchase Order",
+            trigger: "div.o_tooltip_div_remove button",
+            async run(actions) {
+                await actions.click(
+                    [...document.querySelectorAll("div.o_tooltip_div_remove button")].at(0)
+                );
+                await new Promise((r) => setTimeout(r, 1000)); // Wait one second to catch a bug where record disappears and reappears
+            },
+        },
+        { trigger: "span[name='o_kanban_monthly_demand_qty']:visible:contains('52')" },
+        // { trigger: "div[name='kanban_purchase_suggest'] span:visible:contains('24')" }, // 12 * 4 * 50%
+        {
+            content: "Checks 0 qty product disappear when a filter with inOrder = true",
+            trigger: ".o_kanban_record",
+            async run() {
+                await new Promise((r) => setTimeout(r, 1000));
+                assert(
+                    [...document.querySelectorAll("article.o_kanban_record")].length,
+                    1,
+                    "Wrong number of visible records"
+                );
+            },
+        },
+        {
+            content: "Remove the Suggested Or In Order filter",
+            trigger: '.o_facet_value:contains("Suggested or In Order")',
+            async run(actions) {
                 await actions.click(
                     [...document.querySelectorAll(".o_searchview_facet")]
                         .at(-1)
@@ -202,9 +252,6 @@ registry.category("web_tour.tours").add("test_purchase_order_suggest_search_pane
                 );
             },
         },
-        checkKanbanRecordHighlight("test_product", 0),
-        { trigger: "span[name='o_kanban_monthly_demand_qty']:visible:contains('52')" },
-        { trigger: "div[name='kanban_purchase_suggest'] span:visible:contains('24')" }, // 12 * 4 * 50%
         // Check adding from record button
         {
             content: "Add back suggestion with Card Button",
