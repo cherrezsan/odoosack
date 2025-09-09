@@ -225,11 +225,12 @@ export function checkIfVisibleOnScreen(elementSelector) {
  * @param {*} elementName
  * @param {*} selector
  */
-export function clickOnElement(elementName, selector) {
+export function clickOnElement(elementName, selector, expectUnloadPage = false) {
     return {
         content: `Clicking on the ${elementName}`,
         trigger: selector,
-        run: 'click'
+        run: 'click',
+        expectUnloadPage: expectUnloadPage
     };
 }
 
