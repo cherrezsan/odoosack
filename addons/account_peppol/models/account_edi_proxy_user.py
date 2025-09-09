@@ -2,9 +2,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+import requests
+import uuid
 
-from odoo import _, fields, models, modules, tools
+from odoo import _, api, fields, models, modules, tools
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
+from odoo.addons.account_peppol.models.res_partner import TIMEOUT
 from odoo.addons.account_peppol.tools.demo_utils import handle_demo
 from odoo.exceptions import UserError
 
@@ -54,10 +57,29 @@ class AccountEdiProxyClientUser(models.Model):
         urls = super()._get_proxy_urls()
         urls['peppol'] = {
             'prod': 'https://peppol.api.odoo.com',
-            'test': 'https://peppol.test.odoo.com',
+            'test': 'http://localhost:8070',  # FIXME temp for test
             'demo': 'demo',
         }
         return urls
+
+    @api.model
+    def _call_peppol_proxy_public(self, endpoint, peppol_mode, params=None):
+        assert peppol_mode in ('prod', 'test')
+        url = f"{self._get_proxy_urls()['peppol'][peppol_mode]}{endpoint}"
+        try:
+            response = requests.get(
+                url,
+                timeout=TIMEOUT,
+            )
+            response.raise_for_status()
+        except requests.exceptions.RequestException:
+            return {
+                'error': {
+                    'code': 'connection_error',
+                    'message': _('Could not connect to the Peppol Proxy URL %s.', url),
+                },
+            }
+        return response
 
     # -------------------------------------------------------------------------
     # CRONS
