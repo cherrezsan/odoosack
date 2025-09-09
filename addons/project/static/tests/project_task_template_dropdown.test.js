@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "@odoo/hoot";
-import { contains, mountView } from "@web/../tests/web_test_helpers";
+import { animationFrame } from "@odoo/hoot-dom";
+import { contains, mockService, mountView, onRpc } from "@web/../tests/web_test_helpers";
 
 import { defineProjectModels, ProjectTask } from "./project_models";
 
@@ -113,4 +114,53 @@ test("template dropdown should not appear when not in the context of a specific 
         message:
             "The “New” button should not be a dropdown since there is no project in the context",
     });
+});
+
+test.tags("mobile");
+test("Mobile: template dropdown should allow deleting and editing template", async () => {
+    addTemplateTasks();
+
+    onRpc(({ method }) => {
+        if (method === "unlink") {
+            expect.step(method);
+        }
+    });
+
+    mockService("action", {
+        doAction(action) {
+            if (action.res_id === 4 && action.res_model === "project.task") {
+                expect.step("task template opened");
+            }
+        },
+    });
+
+    await mountView({
+        resModel: "project.task",
+        resId: 1,
+        type: "kanban",
+        context: {
+            default_project_id: 1,
+        },
+    });
+
+    expect(".o-kanban-button-new").toHaveCount(1, {
+        message: "The 'New' button should be displayed",
+    });
+    expect(".o-kanban-button-new").toHaveClass("dropdown-toggle", {
+        message: "The 'New' button should be a dropdown since there are templates",
+    });
+
+    await contains(".o-kanban-button-new").click();
+
+    await contains(".o_template_icon_group:first > i.fa-trash").click();
+    expect(".modal-body").toHaveCount(1, {
+        message: "A confirmation modal should appear when deleting a template",
+    });
+
+    await contains(".modal-footer .btn-primary").click();
+    expect.verifySteps(["unlink"]);
+
+    await animationFrame();
+    await contains(".o_template_icon_group:first > i.fa-pencil").click();
+    expect.verifySteps(["task template opened"]);
 });
