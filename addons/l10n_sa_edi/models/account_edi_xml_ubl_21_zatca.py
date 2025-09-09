@@ -3,6 +3,7 @@ from hashlib import sha256
 from base64 import b64encode
 from lxml import etree
 from odoo import models, fields
+from odoo.tools import float_is_zero
 from odoo.tools.misc import file_path
 import re
 
@@ -256,6 +257,8 @@ class AccountEdiXmlUBL21Zatca(models.AbstractModel):
             # - BR-KSA-80: To calculate payable amount, we deduct prepaid amount from total tax inclusive amount
             prepaid_amount = downpayment_vals['total_amount']
             payable_amount = tax_inclusive_amount - prepaid_amount
+            if float_is_zero(payable_amount, precision_rounding=invoice.currency_id.rounding):
+                payable_amount = 0.0
         return {
             'line_extension_amount': line_extension_amount - allowance_total_amount,
             'tax_inclusive_amount': tax_inclusive_amount,
