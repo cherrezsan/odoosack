@@ -26,6 +26,7 @@ class EcommCategoriesShowcaseOptionPlugin extends Plugin {
             withSequence(WEBSITE_BACKGROUND_OPTIONS + 1, {
                 OptionComponent: WebsiteBackgroundOption,
                 selector: ".s_ecomm_categories_showcase_block",
+                exclude: ".parallax",
                 props: {
                     withColors: true,
                     withImages: true,
