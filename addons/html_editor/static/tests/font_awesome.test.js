@@ -164,6 +164,16 @@ describe("parse/render", () => {
             contentAfter: '<div><i class="fa fa-pastafarianism"></i><div><p>abc</p></div></div>',
         });
     });
+
+    test("should add U+FEFF characters around icons within a span which is within a paragraph related element or a base container", async () => {
+        await testEditor({
+            contentBefore: '<p><span><i class="fa fa-pastafarianism"></i></span></p>',
+            contentBeforeEdit:
+                '<p><span>\ufeff<i class="fa fa-pastafarianism" contenteditable="false">\u200b</i>\ufeff</span></p>',
+            contentAfter: '<p><span><i class="fa fa-pastafarianism"></i></span></p>',
+        });
+    });
+
     /** not sure this is necessary, keep for now in case it is
         test('should insert navigation helpers when before a fontawesome, in an editable', async () => {
             await testEditor({
