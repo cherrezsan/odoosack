@@ -1060,7 +1060,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
 
         self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('ProductComboEditOrderline')
+        self.start_pos_tour('ProductComboEditOrderline', debug=True)
 
     def test_07_pos_barcodes_scan(self):
         barcode_rule = self.env.ref("point_of_sale.barcode_rule_client")

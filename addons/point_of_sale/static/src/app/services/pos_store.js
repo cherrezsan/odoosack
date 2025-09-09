@@ -659,11 +659,7 @@ export class PosStore extends WithLazyGetterTrap {
             return formattedUnitPrice;
         }
     }
-    async openConfigurator(
-        pTemplate,
-        opts = {},
-        { defaultAttributeIds, defaultCustomAttributeIds } = {}
-    ) {
+    async openConfigurator(pTemplate, opts = {}, { line } = {}) {
         const attrById = this.models["product.attribute"].getAllBy("id");
         const attributeLines = pTemplate.attribute_line_ids.filter(
             (attr) => attr.attribute_id?.id in attrById
@@ -689,8 +685,7 @@ export class PosStore extends WithLazyGetterTrap {
                 productTemplate: pTemplate,
                 hideAlwaysVariants: opts.hideAlwaysVariants,
                 forceVariantValue: opts.forceVariantValue,
-                defaultAttributeIds,
-                defaultCustomAttributeIds,
+                line,
             });
         }
         return {
@@ -937,12 +932,11 @@ export class PosStore extends WithLazyGetterTrap {
         productTemplate,
         opts = {},
         configure = true,
-        { defaultAttributeIds, defaultCustomAttributeIds } = {}
+        props = {}
     ) {
         if (productTemplate.isConfigurable() && configure) {
             const payload = await this.openConfigurator(productTemplate, opts, {
-                defaultAttributeIds,
-                defaultCustomAttributeIds,
+                line: props.line,
             });
             if (!payload) {
                 return false;
@@ -1016,11 +1010,11 @@ export class PosStore extends WithLazyGetterTrap {
      * ---
      * This actions cannot be handled inside pos_order.js or pos_order_line.js
      */
-    async handleComboProduct(values, order, configure = true, { defaultComboLineIds } = {}) {
+    async handleComboProduct(values, order, configure = true, { line } = {}) {
         if (values.product_tmpl_id.isCombo() && configure) {
             const payload = await makeAwaitable(this.dialog, ComboConfiguratorPopup, {
                 productTemplate: values.product_tmpl_id,
-                defaultComboLineIds,
+                line,
             });
 
             if (!payload) {

@@ -92,8 +92,7 @@ export class OrderSummary extends Component {
             {},
             true,
             {
-                defaultAttributeIds: orderline.attribute_value_ids,
-                defaultCustomAttributeIds: orderline.custom_attribute_value_ids,
+                line: orderline,
             }
         );
         if (keepGoing === false) {
@@ -101,14 +100,9 @@ export class OrderSummary extends Component {
         }
 
         // Combo product
-        const defaultComboLineIds = {};
-        for (const line of orderline.combo_line_ids || []) {
-            defaultComboLineIds[line.combo_item_id.combo_id.id] = {
-                id: line.combo_item_id.id,
-                orderline: line,
-            };
-        }
-        keepGoing = await this.pos.handleComboProduct(values, order, true, { defaultComboLineIds });
+        keepGoing = await this.pos.handleComboProduct(values, order, true, {
+            line: orderline,
+        });
         if (keepGoing === false) {
             return;
         }
