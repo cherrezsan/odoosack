@@ -151,8 +151,8 @@ patch(WebsiteSale.prototype, {
     /**
      * Recomputes the combination after adding a product to the cart
      */
-    async onClickAdd(ev) {
-        const quantity = await this.waitFor(super.onClickAdd(...arguments));
+    async addToCart(ev) {
+        const quantity = await this.waitFor(super.addToCart(...arguments));
         if (this.el.querySelector('div.availability_messages')) {
             await this.waitFor(this._getCombinationInfo(ev));
         }
