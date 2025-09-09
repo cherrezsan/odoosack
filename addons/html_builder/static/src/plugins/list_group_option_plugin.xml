@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="html_builder.ListGroupOption">
+    <BuilderRow label.translate="Icon">
+        <BuilderSelect>
+            <BuilderSelectItem action="'setListIcon'" actionParam="'fa-check'">Check</BuilderSelectItem>
+            <BuilderSelectItem action="'setListIcon'" actionParam="'fa-star'">Star</BuilderSelectItem>
+            <BuilderSelectItem action="'setListIcon'" actionParam="'fa-heart'">Heart</BuilderSelectItem>
+            <BuilderSelectItem action="'setListIcon'" actionParam="'fa-circle'">Circle</BuilderSelectItem>
+            <BuilderSelectItem action="'setListIcon'" actionParam="'fa-thumbs-up'">Thumbs Up</BuilderSelectItem>
+        </BuilderSelect>
+    </BuilderRow>
+</t>
+
+</templates>
