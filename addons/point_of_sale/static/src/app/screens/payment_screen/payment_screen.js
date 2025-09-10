@@ -198,6 +198,10 @@ export class PaymentScreen extends Component {
     }
     toggleIsToInvoice() {
         this.currentOrder.set_to_invoice(!this.currentOrder.is_to_invoice());
+        debugger;
+        this.pos.addPendingOrder([this.currentOrder.id]);
+        this.pos.syncAllOrders();
+
     }
     openCashbox() {
         this.hardwareProxy.openCashbox();
