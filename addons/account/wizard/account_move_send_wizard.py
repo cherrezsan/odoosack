@@ -599,6 +599,16 @@ class AccountMoveSendWizard(models.TransientModel):
                 **self._get_default_sending_settings(self.move_id, **sending_settings, allow_fallback_pdf=allow_fallback_pdf),
             }
         }
+
+        # Process the collected move data before generating the documents.
+        move, data = next(iter(move_data.items()))
+        self._process_invoice_data_errors_before_documents_generation(move, data)
+
+        # Manage errors before invoice document generation.
+        errors = {move: move_data for move, move_data in move_data.items() if move_data.get('error')}
+        if errors:
+            self._hook_if_errors(errors, allow_raising=not allow_fallback_pdf)
+
         # generating invoice pdf to show in the scheduled message.
         if self.sending_methods and 'email' in self.sending_methods:
             self._prepare_invoice_pdf_report(move_data)
