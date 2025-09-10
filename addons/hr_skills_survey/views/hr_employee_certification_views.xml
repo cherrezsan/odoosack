@@ -13,6 +13,7 @@
                 <field name="date_end" string="Validity End"/>
                 <field name="survey_id" optional="show"/>
                 <field name="expiration_status" column_invisible="1"/>
+                <field name="expiration_status_ui" column_invisible="1"/>
             </list>
         </field>
     </record>
