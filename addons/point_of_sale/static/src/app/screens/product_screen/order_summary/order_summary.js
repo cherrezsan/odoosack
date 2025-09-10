@@ -57,6 +57,11 @@ export class OrderSummary extends Component {
         const order = this.currentOrder;
         order.assertEditable();
 
+        // If combo line, edit its parent instead
+        if (orderline.combo_parent_id) {
+            orderline = orderline.combo_parent_id;
+        }
+
         // Prevent if already sent to kitchen
         if (typeof order.id === "number") {
             const preparation_data = await this.pos.data.call(
@@ -131,10 +136,7 @@ export class OrderSummary extends Component {
             while (orderline.combo_line_ids.length > 0) {
                 this.pos.models["pos.order.line"].delete(orderline.combo_line_ids[0]);
             }
-
-            this.pos.models["pos.order.line"].update(orderline, {
-                combo_line_ids: values.combo_line_ids,
-            });
+            orderline.combo_line_ids = values.combo_line_ids || [];
         }
         if (values.price_unit !== undefined) {
             orderline.price_unit = values.price_unit;

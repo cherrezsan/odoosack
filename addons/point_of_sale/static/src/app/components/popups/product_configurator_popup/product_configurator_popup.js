@@ -86,6 +86,7 @@ export class ProductConfiguratorPopup extends Component {
         hideAlwaysVariants: { type: Boolean, optional: true },
         forceVariantValue: { type: Object, optional: true },
         line: { type: Object, optional: true },
+        comboItem: { type: Object, optional: true },
     };
 
     setup() {
@@ -93,6 +94,7 @@ export class ProductConfiguratorPopup extends Component {
         this.state = useState({
             attributes:
                 this.props.line?.selectedAttributes ||
+                this.props.comboItem?.saveStateAttributes ||
                 this.props.productTemplate.attribute_line_ids.reduce((acc, attribute) => {
                     acc[attribute.attribute_id.id] = {
                         selected: [],
@@ -102,10 +104,21 @@ export class ProductConfiguratorPopup extends Component {
                 }, {}),
         });
 
-        if (!this.props.line) {
+        if (!this.props.line?.selectedAttributes && !this.props.comboItem?.saveStateAttributes) {
             this.initAttributes();
         }
+        this.saveInitStateAttributes();
     }
+
+    saveInitStateAttributes = () => {
+        this.initStateAttributes = {};
+        for (const [attrId, attr] of Object.entries(this.state.attributes)) {
+            this.initStateAttributes[attrId] = {
+                selected: attr.selected,
+                custom_value: attr.custom_value,
+            };
+        }
+    };
 
     get attributes() {
         return this.props.productTemplate.attribute_line_ids;
@@ -149,6 +162,9 @@ export class ProductConfiguratorPopup extends Component {
                           )
                         : false;
                     this.state.attributes[value.attribute_id.id].selected = forceVariant || value;
+                    if (this.props.comboItem) {
+                        this.props.comboItem.saveStateAttributes = this.state.attributes;
+                    }
                 });
                 break;
             }
@@ -187,12 +203,18 @@ export class ProductConfiguratorPopup extends Component {
     setSelected(attribute) {
         return (selected) => {
             this.state.attributes[attribute.attribute_id.id].selected = selected;
+            if (!this.props.line && this.props.comboItem) {
+                this.props.comboItem.saveStateAttributes = this.state.attributes;
+            }
         };
     }
 
     setCustomValue(attribute) {
         return (custom_value) => {
             this.state.attributes[attribute.attribute_id.id].custom_value = custom_value;
+            if (!this.props.line && this.props.comboItem) {
+                this.props.comboItem.saveStateAttributes = this.state.attributes;
+            }
         };
     }
 
@@ -240,7 +262,14 @@ export class ProductConfiguratorPopup extends Component {
     get showInfoBanner() {
         return this.props.productTemplate.is_storable;
     }
-    close() {
+
+    discard() {
+        for (const [attrId, attr] of Object.entries(this.initStateAttributes)) {
+            this.state.attributes[attrId] = {
+                selected: attr.selected,
+                custom_value: attr.custom_value,
+            };
+        }
         this.props.close();
     }
 

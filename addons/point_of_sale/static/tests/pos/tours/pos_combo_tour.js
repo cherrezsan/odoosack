@@ -207,7 +207,12 @@ registry.category("web_tour.tours").add("ProductComboEditOrderline", {
             ProductConfigurator.selectedCustomAttribute("Azerty"),
             ProductConfigurator.selectedMulti("Cushion"),
             ProductConfigurator.selectedMulti("Headrest"),
-            Dialog.discard(),
+            {
+                content: 'Click on "Discard" button',
+                trigger:
+                    ".modal-footer .o-default-button:contains(/^Add$/) + .o-default-button:contains(/^Discard$/)",
+                run: "click",
+            },
             combo.isNotSelected("Configurable Chair"),
 
             // Select one more time 'Configurable Chair' (Combo 2) --> Check default attributes
@@ -255,9 +260,14 @@ registry.category("web_tour.tours").add("ProductComboEditOrderline", {
                 ...ProductScreen.orderComboLineHas("Combo Product 6", "1.0"),
             ]),
 
-            // Edit Combo Line 'Configurable Chair'
+            // Edit Combo Line 'Configurable Chair' --> Open Product Configurator
             ProductScreen.openCartMobile(),
             ProductScreen.longPressOrderline("Configurable Chair"),
+            combo.isSelected("Combo Product 2"),
+            combo.isSelected("Configurable Chair"),
+            combo.isSelected("Combo Product 6"),
+            combo.select("Configurable Chair"),
+
             ProductConfigurator.selectedColor("Blue"),
             ProductConfigurator.selectedSelect("Wood"),
             ProductConfigurator.selectedRadio("Other"),
@@ -269,6 +279,7 @@ registry.category("web_tour.tours").add("ProductComboEditOrderline", {
             ProductConfigurator.pickMulti("Cushion"),
             ProductConfigurator.pickMulti("Cup Holder"),
             Dialog.confirm(/^Add$/),
+            Dialog.confirm("Add to Order"),
 
             ProductScreen.orderComboLineHas("Combo Product 2", "1.0"),
             ProductScreen.orderComboLineHas(

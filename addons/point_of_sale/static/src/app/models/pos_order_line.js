@@ -26,6 +26,10 @@ export class PosOrderline extends Base {
             hasChange: true,
             savedQuantity: 0,
         };
+
+        if (!this.selectedAttributes) {
+            this.setSelectedAttributes();
+        }
     }
 
     setFullProductName() {
@@ -130,14 +134,21 @@ export class PosOrderline extends Base {
         }, {});
     }
 
-    get selectedAttributes() {
-        return this.attribute_value_ids.reduce((acc, attrValue) => {
+    setSelectedAttributes() {
+        this.selectedAttributes = this.attribute_value_ids.reduce((acc, attrValue) => {
             const customValue =
                 this.custom_attribute_value_ids.find(
                     (c) => c.custom_product_template_attribute_value_id.id === attrValue.id
                 )?.custom_value || "";
 
-            acc[attrValue.attribute_id.id] = { selected: attrValue, custom_value: customValue };
+            if (attrValue.attribute_id.display_type === "multi") {
+                if (!acc[attrValue.attribute_id.id]) {
+                    acc[attrValue.attribute_id.id] = { selected: [], custom_value: customValue };
+                }
+                acc[attrValue.attribute_id.id].selected.push(attrValue);
+            } else {
+                acc[attrValue.attribute_id.id] = { selected: attrValue, custom_value: customValue };
+            }
             return acc;
         }, {});
     }

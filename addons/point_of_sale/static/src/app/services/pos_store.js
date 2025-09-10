@@ -659,7 +659,7 @@ export class PosStore extends WithLazyGetterTrap {
             return formattedUnitPrice;
         }
     }
-    async openConfigurator(pTemplate, opts = {}, { line } = {}) {
+    async openConfigurator(pTemplate, opts = {}) {
         const attrById = this.models["product.attribute"].getAllBy("id");
         const attributeLines = pTemplate.attribute_line_ids.filter(
             (attr) => attr.attribute_id?.id in attrById
@@ -685,7 +685,8 @@ export class PosStore extends WithLazyGetterTrap {
                 productTemplate: pTemplate,
                 hideAlwaysVariants: opts.hideAlwaysVariants,
                 forceVariantValue: opts.forceVariantValue,
-                line,
+                line: opts.line,
+                comboItem: opts.comboItem,
             });
         }
         return {
@@ -935,7 +936,8 @@ export class PosStore extends WithLazyGetterTrap {
         props = {}
     ) {
         if (productTemplate.isConfigurable() && configure) {
-            const payload = await this.openConfigurator(productTemplate, opts, {
+            const payload = await this.openConfigurator(productTemplate, {
+                ...opts,
                 line: props.line,
             });
             if (!payload) {

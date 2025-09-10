@@ -16,10 +16,8 @@ export class ComboConfiguratorPopup extends Component {
 
     setup() {
         this.pos = usePos();
-        const defaultStateCombo = this.props.line?.selectedComboIds;
-
         this.state = useState({
-            combo: defaultStateCombo || {},
+            combo: this.props.line?.selectedComboIds || {},
             configuration:
                 this.props.line?.getAllLinesInCombo().reduce((acc, line) => {
                     if (!line.combo_item_id) {
@@ -48,7 +46,16 @@ export class ComboConfiguratorPopup extends Component {
                 this.confirm();
             }
         });
+
+        this.saveInitStateCombo();
     }
+
+    saveInitStateCombo = () => {
+        this.initStateCombo = {};
+        for (const [comboId, combo] of Object.entries(this.state.combo)) {
+            this.initStateCombo[comboId] = combo;
+        }
+    };
 
     shouldShowCombo(combo) {
         return (
@@ -73,7 +80,11 @@ export class ComboConfiguratorPopup extends Component {
     }
 
     areAllCombosSelected() {
-        return Object.values(this.state.combo).every((x) => Boolean(x));
+        const values = Object.values(this.state.combo);
+        return (
+            values.length === this.props.productTemplate.combo_ids.length &&
+            values.every((x) => Boolean(x))
+        );
     }
 
     formattedComboPrice(comboItem) {
@@ -106,24 +117,37 @@ export class ComboConfiguratorPopup extends Component {
             const line = allLines
                 .filter((l) => l.combo_item_id)
                 .find((l) => l.combo_item_id.id === combo_item.id);
-            const payload = await this.pos.openConfigurator(
-                product.product_tmpl_id,
-                {
-                    hideAlwaysVariants: true,
-                    forceVariantValue: product.product_template_variant_value_ids,
-                },
-                {
-                    line,
-                }
-            );
+            const payload = await this.pos.openConfigurator(product.product_tmpl_id, {
+                hideAlwaysVariants: true,
+                forceVariantValue: product.product_template_variant_value_ids,
+                line,
+                comboItem: combo_item,
+            });
             if (payload) {
                 this.state.configuration[combo_item.id] = payload;
+            } else {
+                this.state.combo[combo_item.combo_id.id] = 0;
             }
         }
     }
 
     confirm() {
         this.props.getPayload(this.getSelectedComboItems());
+        this.props.close();
+    }
+
+    discard() {
+        this.props.productTemplate.combo_ids.forEach((combo) => {
+            combo.combo_item_ids.forEach((item) => {
+                delete item.saveStateAttributes;
+            });
+        });
+        for (const [comboId, combo] of Object.entries(this.initStateCombo)) {
+            this.state.combo[comboId] = combo;
+        }
+        this.props.line?.getAllLinesInCombo().forEach((line) => {
+            line.setSelectedAttributes();
+        });
         this.props.close();
     }
 }
