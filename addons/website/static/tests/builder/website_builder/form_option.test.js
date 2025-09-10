@@ -340,3 +340,47 @@ test("Correctly set field dependency name at selected field rename", async () =>
     expect(".o-main-components-container  .o-dropdown-item:contains('Option 2')").toHaveCount(1);
     expect(`.o-main-components-container  .o-dropdown-item:contains('${newName}')`).toHaveCount(1);
 });
+
+const formTemplate = `
+    <section class="s_website_form" data-vcss="001" data-snippet="s_website_form" data-name="Form">
+        <div class="container-fluid">
+            <form action="/website/form/" method="post" enctype="multipart/form-data"
+                    class="o_mark_required" data-mark="*" data-pre-fill="true"
+                    data-model_name="mail.mail" data-success-mode="redirect"
+                    data-success-page="/contactus-thank-you">
+                <div class="s_website_form_rows row s_col_no_bgcolor">
+                    <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_required pb0 o_colored_level" data-type="binary">
+                        <div class="row s_col_no_resize s_col_no_bgcolor">
+                            <label class="col-sm-auto s_website_form_label" style="width: 200px" for="o3xe8o85w0ct">
+                                <span class="s_website_form_label_content">File Upload</span>
+                                <span class="s_website_form_mark">*</span>
+                            </label>
+                            <div class="col-sm">
+                                <div class="o_files_zone row gx-1"></div>
+                                <input type="file" class="form-control s_website_form_input"
+                                    name="File Upload" required id="o3xe8o85w0ct"
+                                    data-max-files-number="1" data-max-file-size="64">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="s_website_form_submit">
+                    <div class="s_website_form_label"/>
+                    <a>Submit</a>
+                </div>
+            </form>
+        </div>
+    </section>
+`;
+
+test("Check file input attributes updation after changing max file number option", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+    const { getEditor } = await setupWebsiteBuilder(formTemplate);
+    getEditor();
+    expect(":iframe input[data-max-files-number='1']").toHaveCount(1);
+    expect(":iframe input[multiple]").toHaveCount(0);
+    await contains(":iframe .s_website_form_input").click();
+    await contains(".options-container div[data-action-id='setMultipleFiles'] input").edit("2");
+    expect(":iframe input[data-max-files-number='2']").toHaveCount(1);
+    expect(":iframe input[multiple]").toHaveCount(1);
+});
