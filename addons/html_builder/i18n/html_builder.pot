@@ -341,6 +341,34 @@ msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
+<<<<<<< 40344300608e609371daf673596f86dd09cda5af
+||||||| 6f09c09717290d9951fa53e4f96dbbfe6b582aad
+#: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
+msgid "Multiply"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+=======
+#: code:addons/html_builder/static/src/core/move_plugin.js:0
+msgid "Move left"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/core/move_plugin.js:0
+msgid "Move right"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
+msgid "Multiply"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+>>>>>>> e5acab83a11fd8ba279c41af0fb3122be96ea526
 #: code:addons/html_builder/static/src/snippets/snippet_viewer.js:0
 msgid "Name"
 msgstr ""
