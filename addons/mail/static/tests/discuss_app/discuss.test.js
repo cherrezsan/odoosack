@@ -2345,8 +2345,16 @@ test("Newly created chat is at the top of the DM list", async () => {
     });
     await start();
     await openDiscuss();
+<<<<<<< ac73e6dac9ee5d410144b5fddd226cbc04ba32d0
     await click("input[placeholder='Search conversations']");
+||||||| 9c9b0c99d6c91ce7c5687fa902b54fe0970dd366
+    await click("input[placeholder='Find or start a conversation']");
+=======
+    await click("input[placeholder='Find or start a conversation']");
+    await contains(".o_command_name", { count: 6 });
+>>>>>>> 458c9ab86fc8baedc619529ce6d783908573cd03
     await insertText("input[placeholder='Search a conversation']", "Jer");
+    await contains(".o_command_name", { count: 3 });
     await click(".o_command_name", { text: "Jerry Golay" });
     await contains(".o-mail-DiscussSidebar-item", {
         text: "Jerry Golay",
