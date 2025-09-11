@@ -22,9 +22,17 @@ test("no auto-call on joining chat", async () => {
     pyEnv["res.users"].create({ partner_id: partnerId });
     await start();
     await openDiscuss();
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
     await click("input[placeholder='Search conversations']");
+||||||| 9c9b0c99d6c91ce7c5687fa902b54fe0970dd366
+    await click("input[placeholder='Find or start a conversation']");
+=======
+    await click("input[placeholder='Find or start a conversation']");
+    await contains(".o_command_name", { count: 5 });
+>>>>>>> 458c9ab86fc8baedc619529ce6d783908573cd03
     await insertText("input[placeholder='Search a conversation']", "mario");
-    await click("a", { text: "mario" });
+    await contains(".o_command_name", { count: 3 });
+    await click(".o_command_name", { text: "Mario" });
     await contains(".o-mail-DiscussSidebar-item", { text: "Mario" });
     await contains(".o-mail-Message", { count: 0 });
     await contains(".o-discuss-Call", { count: 0 });
