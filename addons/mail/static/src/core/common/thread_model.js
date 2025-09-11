@@ -124,7 +124,7 @@ export class Thread extends Record {
             return (
                 this.self_member_id?.is_pinned ||
                 (["channel", "group"].includes(this.channel_type) &&
-                    this.hasSelfAsMember &&
+                    this.channel?.hasSelfAsMember &&
                     !this.parent_channel_id)
             );
         },
@@ -309,7 +309,7 @@ export class Thread extends Record {
         return (
             !this.isTransient &&
             this.typesAllowingCalls.includes(this.channel_type) &&
-            !this.correspondent?.persona.eq(this.store.odoobot)
+            !this.channel?.correspondent?.persona.eq(this.store.odoobot)
         );
     }
 
