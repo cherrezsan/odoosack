@@ -468,6 +468,7 @@ class Im_LivechatChannel(models.Model):
                       FROM discuss_channel_rtc_session s
                       JOIN discuss_channel_member member ON (member.id = s.channel_member_id)
                   GROUP BY member.partner_id
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
                 )
                SELECT COUNT(DISTINCT h.channel_id), COALESCE(rtc.nbr, 0) > 0 as in_call, h.partner_id
                  FROM im_livechat_channel_member_history h
@@ -482,6 +483,35 @@ class Im_LivechatChannel(models.Model):
                       rtc.nbr IS NULL DESC
             """,
             (tuple(users.partner_id.ids),),
+||||||| 775903283da1fa2dfeb0c4ee513d1b3a8c0014c7
+            )
+            SELECT COUNT(DISTINCT c.id), COALESCE(rtc.nbr, 0) > 0 as in_call, c.livechat_operator_id
+            FROM discuss_channel c
+            LEFT OUTER JOIN mail_message m ON c.id = m.res_id AND m.model = 'discuss.channel'
+            LEFT OUTER JOIN operator_rtc_session rtc ON rtc.partner_id = c.livechat_operator_id
+            WHERE c.channel_type = 'livechat' AND c.create_date > ((now() at time zone 'UTC') - interval '24 hours')
+            AND (
+                c.livechat_end_dt IS NULL
+                OR m.create_date > ((now() at time zone 'UTC') - interval '30 minutes')
+            )
+            AND c.livechat_operator_id in %s
+            GROUP BY c.livechat_operator_id, rtc.nbr
+            ORDER BY COUNT(DISTINCT c.id) < 2 OR rtc.nbr IS NULL DESC, COUNT(DISTINCT c.id) ASC, rtc.nbr IS NULL DESC""",
+            (tuple(users.partner_id.ids),)
+=======
+            )
+            SELECT COUNT(DISTINCT c.id), COALESCE(rtc.nbr, 0) > 0 as in_call, c.livechat_operator_id
+            FROM discuss_channel c
+            LEFT OUTER JOIN mail_message m ON c.id = m.res_id AND m.model = 'discuss.channel'
+            LEFT OUTER JOIN operator_rtc_session rtc ON rtc.partner_id = c.livechat_operator_id
+            WHERE c.channel_type = 'livechat' AND c.create_date > ((now() at time zone 'UTC') - interval '24 hours')
+            AND c.livechat_end_dt IS NULL
+            AND m.create_date > ((now() at time zone 'UTC') - interval '30 minutes')
+            AND c.livechat_operator_id in %s
+            GROUP BY c.livechat_operator_id, rtc.nbr
+            ORDER BY COUNT(DISTINCT c.id) < 2 OR rtc.nbr IS NULL DESC, COUNT(DISTINCT c.id) ASC, rtc.nbr IS NULL DESC""",
+            (tuple(users.partner_id.ids),)
+>>>>>>> 7556a439b1c034753bebb0f0b3a4f31bf5df018b
         )
         operator_statuses = self.env.cr.dictfetchall()
         # Try to match the previous operator

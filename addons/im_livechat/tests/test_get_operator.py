@@ -12,6 +12,51 @@ from odoo.tests.common import users
 
 @odoo.tests.tagged("-at_install", "post_install")
 class TestGetOperator(MailCommon, TestGetOperatorCommon):
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
+||||||| 775903283da1fa2dfeb0c4ee513d1b3a8c0014c7
+    def _create_chat(self, livechat, operator, in_call=False):
+        channel = self.env["discuss.channel"].create(
+            {
+                "name": "Visitor 1",
+                "channel_type": "livechat",
+                "livechat_channel_id": livechat.id,
+                "livechat_operator_id": operator.partner_id.id,
+                "channel_member_ids": [Command.create({"partner_id": operator.partner_id.id})],
+                "last_interest_dt": fields.Datetime.now(),
+            }
+        )
+        if in_call:
+            member = self.env["discuss.channel.member"].search(
+                [("partner_id", "=", operator.partner_id.id), ("channel_id", "=", channel.id)]
+            )
+            self.env["discuss.channel.rtc.session"].sudo().create(
+                {"channel_id": channel.id, "channel_member_id": member.id}
+            )
+        return channel
+
+=======
+    def _create_chat(self, livechat, operator, in_call=False):
+        channel = self.env["discuss.channel"].create(
+            {
+                "name": "Visitor 1",
+                "channel_type": "livechat",
+                "livechat_channel_id": livechat.id,
+                "livechat_operator_id": operator.partner_id.id,
+                "channel_member_ids": [Command.create({"partner_id": operator.partner_id.id})],
+                "last_interest_dt": fields.Datetime.now(),
+            }
+        )
+        channel.with_user(operator).message_post(body="Hello, how can I help you?")
+        if in_call:
+            member = self.env["discuss.channel.member"].search(
+                [("partner_id", "=", operator.partner_id.id), ("channel_id", "=", channel.id)]
+            )
+            self.env["discuss.channel.rtc.session"].sudo().create(
+                {"channel_id": channel.id, "channel_member_id": member.id}
+            )
+        return channel
+
+>>>>>>> 7556a439b1c034753bebb0f0b3a4f31bf5df018b
     def setUp(self):
         super().setUp()
         random_choice_patch = patch("random.choice", lambda arr: arr[0])
@@ -442,3 +487,19 @@ class TestGetOperator(MailCommon, TestGetOperatorCommon):
             self._create_conversation(livechat_channel, first_operator)
             self._create_conversation(livechat_channel, second_operator)
             self.assertEqual(first_operator, livechat_channel._get_operator())
+
+    def test_operator_freed_after_chat_ends(self):
+        first_operator = self._create_operator()
+        second_operator = self._create_operator()
+        livechat_channel = self.env["im_livechat.channel"].create(
+            {
+                "name": "Livechat Channel",
+                "user_ids": [first_operator.id, second_operator.id],
+            }
+        )
+        self.assertEqual(first_operator, livechat_channel._get_operator())
+        chat = self._create_chat(livechat_channel, first_operator)
+        self.assertEqual(second_operator, livechat_channel._get_operator())
+        chat.livechat_end_dt = fields.Datetime.now()
+        chat.flush_recordset(["livechat_end_dt"])
+        self.assertEqual(first_operator, livechat_channel._get_operator())
