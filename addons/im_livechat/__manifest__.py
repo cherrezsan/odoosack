@@ -77,6 +77,9 @@ Help your customers with this chat, and analyse their feedback.
         "discuss.assets_core_common": [
             "im_livechat/static/src/discuss/core/common/**/*",
         ],
+        "mail.assets_core_public_web": [
+            "im_livechat/static/src/core/public_web/**/*",
+        ],
         'web.assets_frontend': [
             'web/static/src/views/fields/file_handler.*',
             'web/static/src/views/fields/formatters.js',
@@ -91,7 +94,6 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'im_livechat/static/src/views/lazy/**/*'),
             'im_livechat/static/src/scss/im_livechat_history.scss',
             'im_livechat/static/src/scss/im_livechat_form.scss',
-            'im_livechat/static/src/core/public_web/**/*',
             'im_livechat/static/src/core/web/**/*',
             ('remove', 'im_livechat/static/src/**/*.dark.scss'),
         ],
@@ -187,9 +189,6 @@ Help your customers with this chat, and analyse their feedback.
         ],
         "mail.assets_core_common": [
             "im_livechat/static/src/core/common/**/*",
-        ],
-        "mail.assets_public": [
-            "im_livechat/static/src/core/public_web/**/*",
         ],
     },
     'author': 'Odoo S.A.',

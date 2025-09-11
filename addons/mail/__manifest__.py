@@ -144,6 +144,10 @@ For more specific needs, you may also assign custom-defined actions
             "mail/static/src/core/common/**/*",
             ("remove", "mail/static/src/**/*.dark.scss"),
         ],
+        "mail.assets_core_public_web": [
+            "mail/static/src/core/public_web/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
         'web._assets_primary_variables': [
             'mail/static/src/**/primary_variables.scss',
         ],
@@ -154,7 +158,7 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
             'mail/static/src/js/**/*',
             ("include", "mail.assets_core_common"),
-            'mail/static/src/core/public_web/**/*',
+            ("include", "mail.assets_core_public_web"),
             'mail/static/src/core/web_portal/**/*',
             'mail/static/src/core/web/**/*',
             'mail/static/src/**/common/**/*',
@@ -243,7 +247,7 @@ For more specific needs, you may also assign custom-defined actions
             ("include", "html_editor.assets_editor"),
 
             ("include", "mail.assets_core_common"),
-            'mail/static/src/core/public_web/**/*',
+            ("include", "mail.assets_core_public_web"),
             'mail/static/src/**/common/**/*',
             'mail/static/src/**/public_web/**/*',
             'mail/static/src/**/public/**/*',
