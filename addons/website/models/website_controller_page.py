@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from ast import literal_eval
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class WebsiteControllerPage(models.Model):
@@ -81,7 +82,19 @@ class WebsiteControllerPage(models.Model):
     def _default_is_published(self):
         return False
 
+    def _get_stored_models(self):
+        """ Returns the list of models that are stored in the database.
+        This excludes models with attribute `_auto = False`
+        """
+        return [
+            model_name for model_name, model in self.env.items()
+            if getattr(model, '_auto', True)
+        ]
+
     def write(self, vals):
+        stored_models = self._get_stored_models()
+        if self.model_id.model not in stored_models:
+            raise ValidationError(f"You cannot create Model Page with Exposed Model '{self.model_id.model}'")
         res = super().write(vals)
         for rec in self:
             rec.menu_ids.write({
