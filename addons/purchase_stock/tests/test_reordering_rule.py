@@ -3,9 +3,10 @@
 
 from datetime import datetime as dt, time
 from datetime import timedelta as td
+from dateutil.relativedelta import relativedelta
 from json import loads
 
-from odoo import SUPERUSER_ID, Command
+from odoo import SUPERUSER_ID, Command, fields
 from odoo.fields import Date
 from odoo.tests import Form, tagged, freeze_time
 from odoo.tests.common import TransactionCase
@@ -1447,6 +1448,49 @@ class TestReorderingRule(TransactionCase):
             [("product_id", "=", self.product_01.id)])
         self.assertTrue(po_line)
         self.assertEqual(po_line.order_id.currency_id, foreign_currency)
+
+    def test_partners_validity_dates(self):
+        company_a = self.env['res.company'].create({'name': 'Company A'})
+        warehouse = self.env['stock.warehouse'].search([('company_id', 'in', [company_a.id])], limit=1).sorted('company_id')
+        route_mto = warehouse.mto_pull_id.route_id
+        route_buy = warehouse.buy_pull_id.route_id
+        supplier = self.env["res.partner"].create({
+            "name": "John",
+        })
+        product = self.env['product.product'].create({
+            'name': 'Usb Keyboard',
+            'is_storable': True,
+            'seller_ids': [Command.create({
+                'company_id': company_a.id,
+                'partner_id': self.partner.id,
+                'date_end': fields.Date.today() - relativedelta(days=1),
+                'date_start': fields.Date.today() - relativedelta(days=22),
+                'min_qty': 2,
+            }), Command.create({
+                'company_id': company_a.id,
+                'partner_id': supplier.id,
+                'date_end': fields.Date.today() + relativedelta(days=8),
+                'date_start': fields.Date.today() - relativedelta(days=19),
+                'min_qty': 2,
+            })],
+            'route_ids': [Command.link(route_mto.id), Command.link(route_buy.id)]
+        })
+
+        orderpoint = self.env['stock.warehouse.orderpoint'].with_company(company_a).create({
+            'name': 'RR for %s' % product.name,
+            'warehouse_id': warehouse.id,
+            'location_id': warehouse.lot_stock_id.id,
+            'trigger': 'manual',
+            'product_id': product.id,
+            'product_min_qty': 1,
+            'product_max_qty': 1,
+            'route_id': route_mto.id,
+        })
+        orderpoint.action_replenish()
+        self.assertRecordValues(
+            self.env['purchase.order'].search([('product_id', '=', product.id)]), [{
+                'partner_id': supplier.id,
+            }])
 
     def test_intercompany_reordering_rules(self):
         """
