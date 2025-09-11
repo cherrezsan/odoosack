@@ -168,6 +168,6 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
         if (local_state?.isOn !== undefined) {
             return local_state;
         }
-        return { isOn: true };
+        return { isOn: false };
     }
 }
