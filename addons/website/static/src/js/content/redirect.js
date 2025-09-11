@@ -10,6 +10,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (session.is_website_user) {
         return;
     }
+    if (location.hash) {
+        // To remove # from the hash.
+        const elementId = location.hash.slice(1);
+        const accordionElement = document.getElementById(elementId);
+
+        if (accordionElement) {
+            const header = accordionElement.querySelector(".accordion-header");
+            const collapse = accordionElement.querySelector(".accordion-collapse");
+
+            if (header && collapse) {
+                header.classList.remove("collapsed");
+                collapse.classList.add("show");
+            }
+        }
+    }
 
     if (!window.frameElement) {
         const frontendToBackendNavEl = document.querySelector('.o_frontend_to_backend_nav');
