@@ -158,7 +158,7 @@ For more specific needs, you may also assign custom-defined actions
             ("remove", "mail/static/src/**/*.dark.scss"),
         ],
         'web._assets_primary_variables': [
-            'mail/static/src/**/primary_variables.scss',
+            'mail/static/src/primary_variables.scss',
         ],
         'web.assets_backend': [
             # depends on BS variables, can't be loaded in assets_primary or assets_secondary
