@@ -1,0 +1,7 @@
+@for $i from 1 through 10 {
+        .o_list_indent_#{$i} {
+            $indentation: ($i * 2%); // 20px are for the btn_foldable width
+
+            padding-left: $indentation !important;
+        }
+    }
