@@ -77,6 +77,8 @@ class PosOrder(models.Model):
                 sale_order_sudo._create_down_payment_section_line_if_needed()
                 sale_order_sudo._create_down_payment_lines_from_base_lines(down_payment_base_lines)
 
+            so_lines = pos_order.lines.mapped('sale_order_line_id')
+            sale_orders |= so_lines.mapped('order_id')
             # Confirm the unconfirmed sale orders that are linked to the sale order lines.
             if pos_order.state != 'draft':
                 for sale_order in sale_orders.filtered(lambda so: so.state in ['draft', 'sent']):
