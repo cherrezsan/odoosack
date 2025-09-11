@@ -135,6 +135,10 @@ For more specific needs, you may also assign custom-defined actions
     'application': True,
     'post_init_hook': '_mail_post_init',
     'assets': {
+        "discuss.assets_core_common": [
+            "mail/static/src/discuss/core/common/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
         "mail.assets_core_common": [
             "mail/static/src/model/**/*",
             "mail/static/src/core/common/**/*",
@@ -160,7 +164,7 @@ For more specific needs, you may also assign custom-defined actions
             ('remove', 'mail/static/src/**/*.dark.scss'),
             # discuss (loaded last to fix dependencies)
             ('remove', 'mail/static/src/discuss/**/*'),
-            'mail/static/src/discuss/core/common/**/*',
+            ("include", "discuss.assets_core_common"),
             'mail/static/src/discuss/core/public_web/**/*',
             'mail/static/src/discuss/core/web/**/*',
             'mail/static/src/discuss/**/common/**/*',
@@ -247,7 +251,7 @@ For more specific needs, you may also assign custom-defined actions
             ('remove', 'mail/static/src/**/*.dark.scss'),
             # discuss (loaded last to fix dependencies)
             ('remove', 'mail/static/src/discuss/**/*'),
-            'mail/static/src/discuss/core/common/**/*',
+            ("include", "discuss.assets_core_common"),
             'mail/static/src/discuss/core/public_web/**/*',
             'mail/static/src/discuss/core/public/**/*',
             'mail/static/src/discuss/**/common/**/*',
