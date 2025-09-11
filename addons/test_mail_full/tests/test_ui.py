@@ -3,6 +3,7 @@
 from urllib.parse import urlencode
 
 from odoo import tests
+from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.test_mail_full.tests.test_portal import TestPortal
 
 
@@ -11,7 +12,7 @@ class TestUIPortal(TestPortal):
 
     def setUp(self):
         super().setUp()
-        self.env["mail.message"].create(
+        self.record_portal_message = self.env["mail.message"].create(
             {
                 "author_id": self.user_employee.partner_id.id,
                 "body": "Test Message",
@@ -74,4 +75,18 @@ class TestUIPortal(TestPortal):
         self.start_tour(
             f"/my/test_portal_rating_records/{record_rating.id}?token={record_rating._portal_ensure_token()}",
             "portal_rating_tour",
+        )
+
+    def test_message_highlight(self):
+        self.user_portal = mail_new_test_user(
+            self.env,
+            groups='base.group_portal',
+            login='user_portal',
+            name='Patrick Portal',
+        )
+        self.record_portal.message_subscribe(partner_ids=[self.user_portal.partner_id.id])
+        self.start_tour(
+            f"/mail/message/{self.record_portal_message.id}",
+            "portal_message_highlight_tour",
+            login=self.user_portal.login,
         )
