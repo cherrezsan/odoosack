@@ -31,5 +31,10 @@ const StorePatch = {
             fromThread.open({ focus: false });
         }
     },
+    joinChannel(thread) {
+        this.env.services.orm.call("discuss.channel", "add_members", [[thread.id]], {
+            partner_ids: [this.self.id],
+        });
+    },
 };
 patch(Store.prototype, StorePatch);

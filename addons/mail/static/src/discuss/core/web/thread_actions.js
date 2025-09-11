@@ -2,6 +2,15 @@ import { registerThreadAction } from "@mail/core/common/thread_actions";
 
 import { _t } from "@web/core/l10n/translation";
 
+registerThreadAction("join-channel", {
+    condition: (component) =>
+        component.thread?.channel_type === "channel" && !component.thread?.hasSelfAsMember,
+    open: (component) => component.store.joinChannel(component.thread),
+    icon: "fa fa-fw fa-sign-in",
+    iconLarge: "fa fa-fw fa-lg fa-sign-in",
+    name: _t("Join Channel"),
+    sequence: 1,
+});
 registerThreadAction("expand-discuss", {
     condition: ({ owner, store, thread }) =>
         thread &&
