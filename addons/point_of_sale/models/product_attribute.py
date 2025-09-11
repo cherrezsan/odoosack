@@ -65,8 +65,17 @@ class ProductTemplateAttributeExclusion(models.Model):
     @api.model
     def _load_pos_data_domain(self, data, config):
         loaded_product_tmpl_ids = list({p['id'] for p in data['product.template']})
-        return [('product_tmpl_id', 'in', loaded_product_tmpl_ids)]
+        loaded_ptav_ids = list({ptav['id'] for ptav in data['product.template.attribute.value']})
+        return [('product_tmpl_id', 'in', loaded_product_tmpl_ids), ('product_template_attribute_value_id', 'in', loaded_ptav_ids)]
 
     @api.model
+<<<<<<< 551c2fd6d8ba2520149604c6302f751fea8174eb
     def _load_pos_data_fields(self, config):
         return ['value_ids']
+||||||| 162f89bcbb01ab23f033289cd9e0f1521ebbc110
+    def _load_pos_data_fields(self, config_id):
+        return ['value_ids']
+=======
+    def _load_pos_data_fields(self, config_id):
+        return ['value_ids', 'product_template_attribute_value_id']
+>>>>>>> a726a0738a4c8d14aad1f97075d5a61ccc190127
