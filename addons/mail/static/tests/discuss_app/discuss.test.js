@@ -2073,7 +2073,7 @@ test("composer state: attachments save and restore", async () => {
 test("sidebar: cannot leave channel with group_ids", async () => {
     mockDate("2023-01-03 12:00:00"); // so that it's after last interest (mock server is in 2019 by default!)
     const pyEnv = await startServer();
-    pyEnv["discuss.channel"].create({
+    const channel = pyEnv["discuss.channel"].create({
         name: "General",
         channel_member_ids: [
             Command.create({
@@ -2085,7 +2085,7 @@ test("sidebar: cannot leave channel with group_ids", async () => {
         group_ids: [Command.create({ name: "test" })],
     });
     await start();
-    await openDiscuss();
+    await openDiscuss(channel);
     await contains("button", { text: "General" });
     await contains("[title='Leave Channel']", { count: 0 });
 });
