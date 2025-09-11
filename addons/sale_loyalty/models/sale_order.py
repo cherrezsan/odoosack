@@ -1347,7 +1347,7 @@ class SaleOrder(models.Model):
 
         base_domain = self._get_trigger_domain()
         domain = expression.AND([base_domain, [('mode', '=', 'with_code'), ('code', '=', code)]])
-        rule = self.env['loyalty.rule'].search(domain)
+        rule = self.env['loyalty.rule'].search(domain, limit=1)
         program = rule.program_id
         coupon = False
 
