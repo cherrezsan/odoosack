@@ -3,12 +3,10 @@ import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { Cache } from "@web/core/utils/cache";
 import { useService } from "@web/core/utils/hooks";
 import { useState, onWillStart, onWillUpdateProps } from "@odoo/owl";
-import { TimeOffCalendarFilterSection } from "../filter_section/calendar_filter_section";
 
 export class TimeOffCalendarSidePanel extends CalendarSidePanel {
     static components = {
         ...CalendarSidePanel.components,
-        FilterSection: TimeOffCalendarFilterSection,
     };
     static template = "hr_holidays.TimeOffCalendarSidePanel";
 
@@ -28,6 +26,7 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
         this.leaveState = useState({
             mandatoryDays: [],
             bankHolidays: [],
+            holidays: [],
         });
 
         this._specialDaysCache = new Cache(
@@ -53,6 +52,20 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
         );
     }
 
+    async fetchHolidaysData() {
+        const context = { 
+            from_dashboard: true,
+            employee_id: this.props.model.employeeId,
+        };
+        const dashboardData = await this.orm.call(
+            "hr.employee",
+            "get_time_off_dashboard_data",
+            [luxon.DateTime.now()],
+            { context }
+        );
+        return dashboardData['allocation_data'];
+    }
+
     async updateSpecialDays() {
         const { rangeStart, rangeEnd } = this.props.model;
         const specialDays = await this._specialDaysCache.read(rangeStart, rangeEnd);
@@ -66,5 +79,6 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
         });
         this.leaveState.bankHolidays = specialDays["bankHolidays"];
         this.leaveState.mandatoryDays = specialDays["mandatoryDays"];
+        this.leaveState.holidays = await this.fetchHolidaysData();
     }
 }
