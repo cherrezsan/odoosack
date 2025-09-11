@@ -12,6 +12,7 @@ import {
     advanceTime,
     animationFrame,
     click,
+    Deferred,
     queryOne,
     tick,
     waitFor,
@@ -38,6 +39,8 @@ import { WebsiteBuilderClientAction } from "@website/client_actions/website_prev
 import { WebsiteSystrayItem } from "@website/client_actions/website_preview/website_systray_item";
 import { mockImageRequests } from "./image_test_helpers";
 import { getWebsiteSnippets } from "./snippets_getter.hoot";
+import { onMounted, onPatched } from "@odoo/owl";
+import { BaseOptionComponent } from "@html_builder/core/utils";
 
 class Website extends models.Model {
     _name = "website";
@@ -207,6 +210,19 @@ export async function setupWebsiteBuilder(
         await lastUpdatePromise;
         await animationFrame();
     };
+    let useDomStateDeferred = new Deferred();
+    const waitSidebarUpdated = async () => useDomStateDeferred;
+    patchWithCleanup(BaseOptionComponent.prototype, {
+        setup() {
+            super.setup();
+            const cb = () => {
+                useDomStateDeferred.resolve();
+                useDomStateDeferred = new Deferred();
+            };
+            onPatched(cb);
+            onMounted(cb);
+        },
+    });
     patchWithCleanup(Builder.prototype, {
         setup() {
             super.setup();
@@ -273,6 +289,7 @@ export async function setupWebsiteBuilder(
         getEditableContent: () => editableContent,
         openBuilderSidebar: async () => await openBuilderSidebar(editAssetsLoaded),
         waitDomUpdated,
+        waitSidebarUpdated,
     };
 }
 
