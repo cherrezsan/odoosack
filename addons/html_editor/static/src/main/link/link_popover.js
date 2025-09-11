@@ -158,33 +158,28 @@ export class LinkPopover extends Component {
 
         if (this.props.allowCustomStyle) {
             const createCustomColorPicker = (refName, colorStateRef, resetValueRef) =>
-                useColorPicker(
-                    refName,
-                    {
-                        state: this[colorStateRef],
-                        enabledTabs:
-                            colorStateRef === "customFillColorState"
-                                ? ["solid", "custom", "gradient"]
-                                : ["solid", "custom"],
-                        getUsedCustomColors: () => [],
-                        colorPrefix: "",
-                        themeColorPrefix: "hb-cp-",
-                        applyColor: (colorValue) => {
-                            this[colorStateRef].selectedColor = colorValue;
-                            this[resetValueRef] = colorValue;
-                        },
-                        applyColorPreview: (colorValue) => {
-                            this[colorStateRef].selectedColor = colorValue;
-                            this.onChange();
-                        },
-                        applyColorResetPreview: () => {
-                            this[colorStateRef].selectedColor = this[resetValueRef];
-                        },
+                useColorPicker(refName, {
+                    state: this[colorStateRef],
+                    enabledTabs:
+                        colorStateRef === "customFillColorState"
+                            ? ["solid", "custom", "gradient"]
+                            : ["solid", "custom"],
+                    getUsedCustomColors: () => [],
+                    colorPrefix: "",
+                    themeColorPrefix: "hb-cp-",
+                    applyColor: (colorValue) => {
+                        this[colorStateRef].selectedColor = colorValue;
+                        this[resetValueRef] = colorValue;
                     },
-                    {
-                        onClose: this.onChange.bind(this),
-                    }
-                );
+                    applyColorPreview: (colorValue) => {
+                        this[colorStateRef].selectedColor = colorValue;
+                        this.onChange();
+                    },
+                    applyColorResetPreview: () => {
+                        this[colorStateRef].selectedColor = this[resetValueRef];
+                        this.onChange();
+                    },
+                });
             this.customTextColorPicker = createCustomColorPicker(
                 "customTextColorButton",
                 "customTextColorState",
