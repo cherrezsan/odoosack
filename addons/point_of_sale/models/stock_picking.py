@@ -212,24 +212,23 @@ class StockMove(models.Model):
             :return stock.lot recordset.
         '''
         valid_lots = self.env['stock.lot']
-        moves = self.filtered(lambda m: m.picking_type_id.use_existing_lots)
         # Already called in self._action_confirm() but just to be safe when coming from _launch_stock_rule_from_pos_order_lines.
         self._check_company()
-        if moves:
-            moves_product_ids = set(moves.mapped('product_id').ids)
+        if self:
+            moves_product_ids = set(self.mapped('product_id').ids)
             lots = lines.pack_lot_ids.filtered(lambda l: l.lot_name and l.product_id.id in moves_product_ids)
             lots_data = set(lots.mapped(lambda l: (l.product_id.id, l.lot_name)))
             existing_lots = self.env['stock.lot'].search([
-                ('company_id', '=', moves[0].picking_type_id.company_id.id),
+                ('company_id', '=', self[0].picking_type_id.company_id.id),
                 ('product_id', 'in', lines.product_id.ids),
                 ('name', 'in', lots.mapped('lot_name')),
             ])
-            #The previous search may return (product_id.id, lot_name) combinations that have no matching in lines.pack_lot_ids.
+            # The previous search may return (product_id.id, lot_name) combinations that have no matching in lines.pack_lot_ids.
             for lot in existing_lots:
                 if (lot.product_id.id, lot.name) in lots_data:
                     valid_lots |= lot
                     lots_data.remove((lot.product_id.id, lot.name))
-            moves = moves.filtered(lambda m: m.picking_type_id.use_create_lots)
+            moves = self.filtered(lambda m: m.picking_type_id.use_create_lots)
             if moves:
                 moves_product_ids = set(moves.mapped('product_id').ids)
                 missing_lot_values = []
