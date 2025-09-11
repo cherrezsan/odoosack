@@ -152,6 +152,9 @@ For more specific needs, you may also assign custom-defined actions
             "mail/static/src/core/public_web/**/*",
             ("remove", "mail/static/src/**/*.dark.scss"),
         ],
+        "mail.assets_core_web": [
+            "mail/static/src/core/web/**/*",
+        ],
         "mail.assets_feature_common": [
             "mail/static/src/**/common/**/*",
             ("remove", "mail/static/src/discuss/**/*"),
@@ -169,7 +172,7 @@ For more specific needs, you may also assign custom-defined actions
             ("include", "mail.assets_core_common"),
             ("include", "mail.assets_core_public_web"),
             'mail/static/src/core/web_portal/**/*',
-            'mail/static/src/core/web/**/*',
+            ("include", "mail.assets_core_web"),
             ("include", "mail.assets_feature_common"),
             'mail/static/src/**/public_web/**/*',
             'mail/static/src/**/web_portal/**/*',

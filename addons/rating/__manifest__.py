@@ -21,7 +21,7 @@ This module allows a customer to give rating.
         "mail.assets_core_common": [
             "rating/static/src/core/common/**/*",
         ],
-        'web.assets_backend': [
+        "mail.assets_core_web": [
             "rating/static/src/core/web/**/*",
         ],
         'web.assets_frontend': [

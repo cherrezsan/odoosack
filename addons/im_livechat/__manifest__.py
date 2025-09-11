@@ -80,6 +80,9 @@ Help your customers with this chat, and analyse their feedback.
         "mail.assets_core_public_web": [
             "im_livechat/static/src/core/public_web/**/*",
         ],
+        "mail.assets_core_web": [
+            "im_livechat/static/src/core/web/**/*",
+        ],
         "portal.assets_chatter_helpers_no_style": [
             ("remove", "im_livechat/static/src/**/*.scss"),
         ],
@@ -97,7 +100,6 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'im_livechat/static/src/views/lazy/**/*'),
             'im_livechat/static/src/scss/im_livechat_history.scss',
             'im_livechat/static/src/scss/im_livechat_form.scss',
-            'im_livechat/static/src/core/web/**/*',
             ('remove', 'im_livechat/static/src/**/*.dark.scss'),
         ],
         'web.assets_backend_lazy': [
