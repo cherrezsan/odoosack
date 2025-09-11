@@ -15,15 +15,13 @@ paymentForm.include({
     /**
      * @override
      */
-    async start(){
+    async start() {
+        // Suffix the button IDs to prevent collisions when multiple button containers are present.
         const paypalEnabledButtons = [...document.querySelectorAll('#o_paypal_enabled_button')];
-        paypalEnabledButtons.forEach((button, index) => {
-            button.id += `_${index}`;
-        });
         const paypalDisabledButtons = [...document.querySelectorAll('#o_paypal_disabled_button')];
-        paypalDisabledButtons.forEach((button, index) => {
-            button.id += `_${index}`;
-        });
+        paypalEnabledButtons.forEach((button, index) => button.id += `_${index}`);
+        paypalDisabledButtons.forEach((button, index) => button.id += `_${index}`);
+
         await this._super(...arguments);
     },
 
@@ -41,7 +39,7 @@ paymentForm.include({
                 buttonContainer.classList.add('d-none');
             }
         }
-        this._super(...arguments);
+        await this._super(...arguments);
     },
 
     /**
@@ -49,10 +47,10 @@ paymentForm.include({
      *
      * The PayPal SDK creates payment buttons based on the client_id and the currency of the order.
      *
-     * Two payment buttons are created: one enabled and one disabled. The enabled button is shown
-     * when the user is allowed to click on it, and the disabled button is shown otherwise. This
-     * trick is necessary as the PayPal SDK does not provide a way to disable the button after it
-     * has been created.
+     * Two payment buttons are created for each button container: one enabled and one disabled. The
+     * enabled button is shown when the user is allowed to click on it, and the disabled button is
+     * shown otherwise. This trick is necessary as the PayPal SDK does not provide a way to disable
+     * the button after it has been created.
      *
      * The created buttons are saved and reused when switching between different payment methods to
      * avoid recreating the buttons.
@@ -78,20 +76,21 @@ paymentForm.include({
         for (const paypalLoading of paypalLoadingList) {
             paypalLoading.classList.remove('d-none');
         }
+
         // Check if instantiation of the component is needed.
         this.paypalData ??= {}; // Store the component of each instantiated payment method.
         if (this.selectedOptionId && this.selectedOptionId !== paymentOptionId) {
-            Object.entries(this.paypalData).forEach(([key, value]) => {
-                value['enabledButtons'].forEach((btn) => btn.hide());
-                value['disabledButtons'].forEach((btn) => btn.hide());
+            Object.entries(this.paypalData).forEach(([_key, value]) => {
+                value.enabledButtons.forEach(btn => btn.hide());
+                value.disabledButtons.forEach(btn => btn.hide());
             });
         }
         const currentPayPalData = this.paypalData[paymentOptionId]
         if (currentPayPalData && this.selectedOptionId !== paymentOptionId) {
             const paypalSDKURL = this.paypalData[paymentOptionId]['sdkURL']
             await loadJS(paypalSDKURL);
-            this.paypalData[this.selectedOptionId]['enabledButtons'].forEach((btn) => btn.show());
-            this.paypalData[this.selectedOptionId]['disabledButtons'].forEach((btn) => btn.show());
+            this.paypalData[this.selectedOptionId]['enabledButtons'].forEach(btn => btn.show());
+            this.paypalData[this.selectedOptionId]['disabledButtons'].forEach(btn => btn.show());
         }
         else if (!currentPayPalData) {
             this.paypalData[paymentOptionId] = {}
@@ -110,12 +109,10 @@ paymentForm.include({
             this.paypalData[paymentOptionId]['sdkURL'] = paypalSDKURL;
             await loadJS(paypalSDKURL);
 
-            // Create the two PayPal buttons. See https://developer.paypal.com/sdk/js/reference.
+            // Create the two sets of PayPal buttons.
+            // See https://developer.paypal.com/sdk/js/reference.
             this.paypalData[paymentOptionId]['enabledButtons'] = [];
-            this.paypalData[paymentOptionId]['disabledButtons'] = [];
-            const paypalEnabledButtons =
-                [...document.querySelectorAll('[id^="o_paypal_enabled_button"]')];
-            for (const domButton of paypalEnabledButtons) {
+            document.querySelectorAll('[id^="o_paypal_enabled_button"]').forEach(domButton => {
                 const enabledButton = paypal.Buttons({
                     fundingSource: paypal.FUNDING.PAYPAL,
                     style: { // https://developer.paypal.com/sdk/js/reference/#link-style
@@ -131,11 +128,10 @@ paymentForm.include({
                 });
                 enabledButton.render(`#${domButton.id}`);
                 this.paypalData[paymentOptionId]['enabledButtons'].push(enabledButton);
-            }
+            });
 
-            const paypalDisabledButtons =
-                [...document.querySelectorAll('[id^="o_paypal_disabled_button"]')];
-            for (const domButton of paypalDisabledButtons) {
+            this.paypalData[paymentOptionId]['disabledButtons'] = [];
+            document.querySelectorAll('[id^="o_paypal_disabled_button"]').forEach(domButton => {
                 const disabledButton = paypal.Buttons({
                     fundingSource: paypal.FUNDING.PAYPAL,
                     style: { // https://developer.paypal.com/sdk/js/reference/#link-style
@@ -148,7 +144,7 @@ paymentForm.include({
                 });
                 disabledButton.render(`#${domButton.id}`);
                 this.paypalData[paymentOptionId]['disabledButtons'].push(disabledButton);
-            }
+            });
         }
 
         for (const paypalLoading of paypalLoadingList) {

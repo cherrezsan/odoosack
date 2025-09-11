@@ -5,7 +5,7 @@ import paymentButton from '@payment/js/payment_button';
 paymentButton.include({
 
     /**
-     * Hide the disabled PayPal button and show the enabled one.
+     * Hide the disabled PayPal buttons and show the enabled ones.
      *
      * @override method from @payment/js/payment_button
      * @private
@@ -17,16 +17,17 @@ paymentButton.include({
             return;
         }
 
-        const buttons =
-            document.querySelectorAll('[id^="o_paypal_disabled_button"], [id^="o_paypal_enabled_button"]');
-        buttons.forEach((button) => {
-            const action = button.id.startsWith("o_paypal_disabled_button") ? "add" : "remove";
-            button.classList[action]("d-none");
+        const paypalButtons = document.querySelectorAll(
+            '[id^="o_paypal_disabled_button"], [id^="o_paypal_enabled_button"]'
+        );
+        paypalButtons.forEach(button => {
+            const action = button.id.startsWith('o_paypal_disabled_button') ? 'add' : 'remove';
+            button.classList[action]('d-none');
         });
     },
 
     /**
-     * Hide the enabled PayPal button and show the disabled one.
+     * Hide the enabled PayPal buttons and show the disabled ones.
      *
      * @override method from @payment/js/payment_button
      * @private
@@ -38,11 +39,12 @@ paymentButton.include({
             return;
         }
 
-        const buttons = 
-            document.querySelectorAll('[id^="o_paypal_disabled_button"], [id^="o_paypal_enabled_button"]');
-        buttons.forEach((button) => {
-            const action = button.id.startsWith("o_paypal_enabled_button") ? "add" : "remove";
-            button.classList[action]("d-none");
+        const paypalButtons = document.querySelectorAll(
+            '[id^="o_paypal_disabled_button"], [id^="o_paypal_enabled_button"]'
+        );
+        paypalButtons.forEach(button => {
+            const action = button.id.startsWith('o_paypal_enabled_button') ? 'add' : 'remove';
+            button.classList[action]('d-none');
         });
     },
 
