@@ -219,8 +219,12 @@ class PosConfig(models.Model):
         static_records = {}
 
         for model, ids in records.items():
-            records = self.env[model].browse(ids).exists()
-            static_records[model] = self.env[model]._load_pos_data_read(records, self)
+            if model == 'account.move':
+                records = self.env[model].sudo().browse(ids).exists()
+                static_records[model] = self.env[model].sudo()._load_pos_data_read(records, self)
+            else:
+                records = self.env[model].browse(ids).exists()
+                static_records[model] = self.env[model]._load_pos_data_read(records, self)
 
         self._notify('SYNCHRONISATION', {
             'static_records': static_records,
