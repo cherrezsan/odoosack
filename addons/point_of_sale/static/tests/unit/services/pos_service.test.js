@@ -143,7 +143,7 @@ describe("pos_store.js", () => {
         const pos_categories = store.models["pos.category"].getAll().map((c) => c.id);
         const order = await getFilledOrder(store);
         order.lines[1].setNote('[{"text":"Wait","colorIndex":0}]');
-        const orderChange = store.changesToOrder(order, store.config.preparationCategories, false);
+        const orderChange = order.changesToOrder();
 
         const { orderData, changes } = store.generateOrderChange(
             order,
@@ -162,29 +162,27 @@ describe("pos_store.js", () => {
         expect(receiptsData[0].changes.data.length).toBe(2);
         expect(receiptsData[0].changes.data[0]).toEqual({
             uuid: order.lines[0].uuid,
-            name: "TEST",
             basic_name: "TEST",
             product_id: 5,
             attribute_value_names: [],
             quantity: 3,
             note: "",
+            customer_note: "",
             pos_categ_id: 1,
             pos_categ_sequence: 0,
-            display_name: "TEST",
             group: undefined,
             isCombo: undefined,
         });
         expect(receiptsData[0].changes.data[1]).toEqual({
             uuid: order.lines[1].uuid,
-            name: "TEST 2",
             basic_name: "TEST 2",
             product_id: 6,
             attribute_value_names: [],
             quantity: 2,
             note: "Wait",
+            customer_note: "",
             pos_categ_id: 2,
             pos_categ_sequence: 0,
-            display_name: "TEST 2",
             group: undefined,
             isCombo: undefined,
         });
