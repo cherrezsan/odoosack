@@ -33,7 +33,10 @@ registry.category("web_tour.tours").add("discuss_channel_tour", {
         {
             trigger: ".o-mail-DiscussCommand-createChannel",
             content: markup(_t("<p>Create a public or private channel.</p>")),
-            run: "click",
+            async run(helpers) {
+                await helpers.click();
+                await delay(1000);
+            },
             tooltipPosition: "right",
         },
         {
