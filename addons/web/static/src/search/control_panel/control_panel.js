@@ -41,7 +41,8 @@ const STICKY_CLASS = "o_mobile_sticky";
 
 // Register calls to avoid making them twice during
 // one OWL rendering lifecycle
-const mapCalls = new Map();
+const embeddedConfigCallsMap = new Map();
+
 export class ControlPanel extends Component {
     static template = "web.ControlPanel";
     static components = {
@@ -98,7 +99,7 @@ export class ControlPanel extends Component {
         this.embeddedActionsKey = `${this.parentActionId}+${this.currentActiveId || ""}`;
         this.isFetchedEmbeddedActionsKey = `isFetched${this.parentActionId}+${
             this.currentActiveId || ""
-        }`;
+        }+${user.userId}`;
         this.embeddedActionsConfig = user.settings.embedded_actions_config_ids || {};
 
         this.state = useState({
@@ -171,7 +172,7 @@ export class ControlPanel extends Component {
             () => [this.root.el, this.state.embeddedInfos.showEmbedded]
         );
 
-        onWillStart(async () => {
+        onWillStart(() => {
             // If there are embedded actions and no config has been found in the settings, we will fetch it from DB
             // We need to fetch because it's possible that the config from DB was changed while it wasn't in the browser user settings
             // We then need to keep the browser user settings up to date with the DB
@@ -183,22 +184,26 @@ export class ControlPanel extends Component {
             }
 
             if (!(this.embeddedActionsKey in this.embeddedActionsConfig)) {
-                let call;
-                if (mapCalls.has(this.embeddedActionsKey)) {
-                    call = mapCalls.get(this.embeddedActionsKey);
+                let embeddedConfigCall;
+                if (embeddedConfigCallsMap.has(this.embeddedActionsKey)) {
+                    embeddedConfigCall = embeddedConfigCallsMap.get(this.embeddedActionsKey);
                 } else {
-                    call = this.env.services.orm.call(
+                    embeddedConfigCall = this.env.services.orm.call(
                         "res.users.settings",
                         "get_embedded_actions_setting",
                         [user.settings.id, this.parentActionId, this.currentActiveId]
                     );
-                    mapCalls.set(this.embeddedActionsKey, call);
+                    embeddedConfigCallsMap.set(this.embeddedActionsKey, embeddedConfigCall);
                 }
-                this.myPromise = call;
-                const embeddedSetting = await call;
-                mapCalls.delete(this.embeddedActionsKey);
                 browser.localStorage.setItem(this.isFetchedEmbeddedActionsKey, true);
+            }
+        });
 
+        onMounted(async () => {
+            if (embeddedConfigCallsMap.has(this.embeddedActionsKey)) {
+                const embeddedConfigCall = embeddedConfigCallsMap.get(this.embeddedActionsKey);
+                const embeddedSetting = await embeddedConfigCall;
+                embeddedConfigCallsMap.delete(this.embeddedActionsKey);
                 if (embeddedSetting && Object.keys(embeddedSetting).length > 0) {
                     this.embeddedActionsConfig[this.embeddedActionsKey] =
                         embeddedSetting[this.embeddedActionsKey];
@@ -212,9 +217,6 @@ export class ControlPanel extends Component {
                         this._getEmbeddedActionsConfig("embedded_visibility");
                 }
             }
-        });
-
-        onMounted(() => {
             if (this.state.embeddedInfos.embeddedActions?.length > 0) {
                 const embeddedOrderLocalStorageKey =
                     this._getEmbeddedActionsConfig("embedded_actions_order");
@@ -320,14 +322,13 @@ export class ControlPanel extends Component {
                         this.state.embeddedInfos.visibleEmbeddedActions;
                 }
             }
-            this.state.embeddedInfos.showEmbedded = !this.state.embeddedInfos.showEmbedded;
             this._setEmbeddedActionsConfig(config);
         } else {
-            this.state.embeddedInfos.showEmbedded = !this.state.embeddedInfos.showEmbedded;
             this._setEmbeddedActionsConfig({
-                embedded_visibility: this.state.embeddedInfos.showEmbedded,
+                embedded_visibility: !this.state.embeddedInfos.showEmbedded,
             });
         }
+        this.state.embeddedInfos.showEmbedded = !this.state.embeddedInfos.showEmbedded;
     }
 
     /**
