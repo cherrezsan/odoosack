@@ -49,12 +49,13 @@ export class ColorProductAttribute extends BaseProductAttribute {
 
 export class MultiProductAttribute extends BaseProductAttribute {
     static template = "point_of_sale.MultiProductAttribute";
+    static props = [...BaseProductAttribute.props, "selected?", "customValue?"];
 
     setup() {
         super.setup(...arguments);
         this.state = useState({
             is_value_selected: this.props.attribute.values().reduce((acc, value) => {
-                acc[value.id] = this.props.selected.includes(value);
+                acc[value.id] = this.props.selected?.includes(value) || false;
                 return acc;
             }, {}),
         });
@@ -202,6 +203,12 @@ export class ProductConfiguratorPopup extends Component {
 
     setSelected(attribute) {
         return (selected) => {
+            if (!this.state.attributes[attribute.attribute_id.id]) {
+                this.state.attributes[attribute.attribute_id.id] = {
+                    selected: {},
+                    custom_value: "",
+                };
+            }
             this.state.attributes[attribute.attribute_id.id].selected = selected;
             if (!this.props.line && this.props.comboItem) {
                 this.props.comboItem.saveStateAttributes = this.state.attributes;
@@ -211,6 +218,12 @@ export class ProductConfiguratorPopup extends Component {
 
     setCustomValue(attribute) {
         return (custom_value) => {
+            if (!this.state.attributes[attribute.attribute_id.id]) {
+                this.state.attributes[attribute.attribute_id.id] = {
+                    selected: {},
+                    custom_value: "",
+                };
+            }
             this.state.attributes[attribute.attribute_id.id].custom_value = custom_value;
             if (!this.props.line && this.props.comboItem) {
                 this.props.comboItem.saveStateAttributes = this.state.attributes;

@@ -4,7 +4,7 @@ import * as ReceiptScreen from "@point_of_sale/../tests/pos/tours/utils/receipt_
 import * as combo from "@point_of_sale/../tests/pos/tours/utils/combo_popup_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
-import { scan_barcode } from "@point_of_sale/../tests/generic_helpers/utils";
+import { scan_barcode, refresh } from "@point_of_sale/../tests/generic_helpers/utils";
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import { registry } from "@web/core/registry";
@@ -22,7 +22,12 @@ registry.category("web_tour.tours").add("ProductComboPriceTaxIncludedTour", {
             combo.select("Combo Product 9"),
             // Check Product Configurator is open
             Dialog.is("Attribute selection"),
-            Dialog.discard(),
+            {
+                content: "dialog discard",
+                trigger:
+                    ".modal-footer .o-default-button:contains(/^Add$/) + .o-default-button:contains(/^Discard$/)",
+                run: "click",
+            },
             combo.select("Combo Product 5"),
             combo.select("Combo Product 7"),
             combo.isSelected("Combo Product 7"),
@@ -207,12 +212,7 @@ registry.category("web_tour.tours").add("ProductComboEditOrderline", {
             ProductConfigurator.selectedCustomAttribute("Azerty"),
             ProductConfigurator.selectedMulti("Cushion"),
             ProductConfigurator.selectedMulti("Headrest"),
-            {
-                content: 'Click on "Discard" button',
-                trigger:
-                    ".modal-footer .o-default-button:contains(/^Add$/) + .o-default-button:contains(/^Discard$/)",
-                run: "click",
-            },
+            Dialog.discard(),
             combo.isNotSelected("Configurable Chair"),
 
             // Select one more time 'Configurable Chair' (Combo 2) --> Check default attributes
@@ -315,9 +315,46 @@ registry.category("web_tour.tours").add("ProductComboEditOrderline", {
             combo.select("Combo Product 7"),
             combo.isSelected("Combo Product 7"),
             combo.isNotSelected("Combo Product 6"),
-
-            // Update order
             Dialog.confirm("Add to Order"),
+
+            // Check orderline in OrderSummary
+            ProductScreen.orderComboLineHas("Combo Product 2", "1.0"),
+            ProductScreen.orderComboLineHas(
+                "Configurable Chair",
+                "1.0",
+                "",
+                "Red, Metal, Fabrics: Other: Last one, Cup Holder, Headrest"
+            ),
+            ProductScreen.orderComboLineHas("Combo Product 7", "1.0"),
+
+            // Refresh page  + Reopen Combo
+            refresh(),
+
+            ProductScreen.openCartMobile(),
+            ProductScreen.orderComboLineHas("Combo Product 2", "1.0"),
+            ProductScreen.orderComboLineHas(
+                "Configurable Chair",
+                "1.0",
+                "",
+                "Red, Metal, Fabrics: Other: Last one, Cup Holder, Headrest"
+            ),
+            ProductScreen.orderComboLineHas("Combo Product 7", "1.0"),
+
+            ProductScreen.longPressOrderline("Office Combo"),
+            combo.isSelected("Combo Product 2"),
+            combo.isSelected("Configurable Chair"),
+            combo.isSelected("Combo Product 7"),
+
+            combo.select("Configurable Chair"),
+            ProductConfigurator.selectedColor("Red"),
+            ProductConfigurator.selectedSelect("Metal"),
+            ProductConfigurator.selectedRadio("Other"),
+            ProductConfigurator.selectedCustomAttribute("Last one"),
+            ProductConfigurator.selectedMulti("Cup Holder"),
+            ProductConfigurator.selectedMulti("Headrest"),
+            Dialog.discard(),
+            Dialog.cancel(),
+
             ProductScreen.orderComboLineHas("Combo Product 2", "1.0"),
             ProductScreen.orderComboLineHas(
                 "Configurable Chair",

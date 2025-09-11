@@ -145,6 +145,9 @@ export class OrderSummary extends Component {
 
         // Try to merge the orderline
         this.pos.tryMergeOrderline(order, orderline, orderline.price_type !== "manual");
+
+        // Sync to prevent data loss on refresh.
+        order.recomputeOrderData();
     }
 
     async updateSelectedOrderline({ buffer, key }) {
