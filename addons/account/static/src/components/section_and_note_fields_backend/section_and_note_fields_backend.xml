@@ -42,7 +42,6 @@
                                 <i class="me-1 fa fa-fw" t-att-class="hidePrices ? 'fa-eye' : 'fa-eye-slash'"/><span t-out="hidePrices ? 'Show Prices' : 'Hide Prices'"/>
                             </DropdownItem>
                             <DropdownItem
-                                name="composition_button"
                                 t-if="props.hideComposition and showCompositionButton"
                                 onSelected="() => this.toggleCollapse(record, 'collapse_composition')"
                             >
