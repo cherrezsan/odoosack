@@ -118,6 +118,7 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'web/static/src/core/browser/title_service.js'),
             ("include", "html_editor.assets_editor"),
             ("include", "mail.assets_core_common"),
+            ("include", "mail.assets_feature_common"),
             ("include", "discuss.assets_core_common"),
             'mail/static/src/discuss/call/common/**',
             'mail/static/src/discuss/typing/**/*',

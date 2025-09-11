@@ -21,8 +21,7 @@
         'demo/im_livechat_session_11.xml',
     ],
     'assets': {
-        "im_livechat.assets_embed_core": [
-            "website/static/src/**/common/**/*",
+        "mail.assets_feature_common": [
             "website_livechat/static/src/**/common/**/*",
         ],
         'im_livechat.embed_assets_unit_tests_setup': [
@@ -32,9 +31,6 @@
             'website_livechat/static/tests/website_livechat_test_helpers.js',
             "website/static/tests/mock_server/**/*",
             "website_livechat/static/tests/mock_server/**/*",
-        ],
-        "mail.assets_public": [
-            "website_livechat/static/src/**/common/**/*",
         ],
         'website.assets_wysiwyg': [
             "website/static/src/**/common/**/*",
@@ -47,7 +43,6 @@
             'website_livechat/static/src/**/frontend/**/*',
         ],
         'web.assets_backend': [
-            "website_livechat/static/src/**/common/**/*",
             'website_livechat/static/src/**/*',
         ],
         'web.assets_unit_tests': [
