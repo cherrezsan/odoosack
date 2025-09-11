@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Live Chat',
     'version': '1.0',
@@ -89,7 +88,6 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'im_livechat/static/src/views/lazy/**/*'),
             'im_livechat/static/src/scss/im_livechat_history.scss',
             'im_livechat/static/src/scss/im_livechat_form.scss',
-            'im_livechat/static/src/core/common/**/*',
             'im_livechat/static/src/core/public_web/**/*',
             'im_livechat/static/src/core/web/**/*',
             ('remove', 'im_livechat/static/src/**/*.dark.scss'),
@@ -114,15 +112,12 @@ Help your customers with this chat, and analyse their feedback.
         'im_livechat.assets_embed_core': [
             ('remove', 'web/static/src/core/browser/title_service.js'),
             ("include", "html_editor.assets_editor"),
-            'mail/static/src/model/**/*',
-            'mail/static/src/core/common/**/*',
+            ("include", "mail.assets_core_common"),
             'mail/static/src/discuss/core/common/*',
             'mail/static/src/discuss/call/common/**',
             'mail/static/src/discuss/typing/**/*',
             'mail/static/src/utils/common/**/*',
             ('remove', 'mail/static/src/**/*.dark.scss'),
-            "rating/static/src/core/common/**/*",
-            'im_livechat/static/src/core/common/**/*',
             'im_livechat/static/src/embed/common/**/*',
         ],
         'im_livechat.assets_embed_external': [
@@ -188,8 +183,10 @@ Help your customers with this chat, and analyse their feedback.
             'web/static/tests/_framework/**/*',
             'im_livechat/static/tests/embed/**/*',
         ],
-        "mail.assets_public": [
+        "mail.assets_core_common": [
             "im_livechat/static/src/core/common/**/*",
+        ],
+        "mail.assets_public": [
             "im_livechat/static/src/core/public_web/**/*",
         ],
     },

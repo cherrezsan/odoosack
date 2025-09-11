@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 {
     'name': 'Discuss',
     'version': '1.19',
@@ -137,6 +135,11 @@ For more specific needs, you may also assign custom-defined actions
     'application': True,
     'post_init_hook': '_mail_post_init',
     'assets': {
+        "mail.assets_core_common": [
+            "mail/static/src/model/**/*",
+            "mail/static/src/core/common/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
         'web._assets_primary_variables': [
             'mail/static/src/**/primary_variables.scss',
         ],
@@ -146,8 +149,7 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/src/scss/*.scss',
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
             'mail/static/src/js/**/*',
-            'mail/static/src/model/**/*',
-            'mail/static/src/core/common/**/*',
+            ("include", "mail.assets_core_common"),
             'mail/static/src/core/public_web/**/*',
             'mail/static/src/core/web_portal/**/*',
             'mail/static/src/core/web/**/*',
@@ -236,8 +238,7 @@ For more specific needs, you may also assign custom-defined actions
 
             ("include", "html_editor.assets_editor"),
 
-            'mail/static/src/model/**/*',
-            'mail/static/src/core/common/**/*',
+            ("include", "mail.assets_core_common"),
             'mail/static/src/core/public_web/**/*',
             'mail/static/src/**/common/**/*',
             'mail/static/src/**/public_web/**/*',
