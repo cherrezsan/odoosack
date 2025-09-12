@@ -1474,6 +1474,13 @@ class DiscussChannel(models.Model):
         """
         self._add_members(users=self.env.user)
 
+    def _delete_sub_channel(self):
+        self.ensure_one()
+        body = Markup('<div data-oe-type="thread_deletion" class="o_mail_notification">%s</div>') % self.name
+        self.parent_channel_id.message_post(body=body, message_type="notification", subtype_xmlid="mail.mt_comment")
+        # sudo: discuss.channel - skipping ACL for users who created the thread
+        self.sudo().unlink()
+
     @api.model
     def _create_channel(self, name, group_id):
         """ Create a channel and add the current partner, broadcast it (to make the user directly
