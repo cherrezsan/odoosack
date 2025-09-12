@@ -22,6 +22,7 @@ export class BuilderMany2One extends Component {
         allowUnselect: { type: Boolean, optional: true },
         defaultMessage: { type: String, optional: true },
         createAction: { type: String, optional: true },
+        null_text: { type: String, optional: true },
     };
     static defaultProps = {
         ...BuilderComponent.defaultProps,
