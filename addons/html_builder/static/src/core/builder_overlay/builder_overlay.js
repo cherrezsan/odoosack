@@ -23,6 +23,7 @@ export const sizingGrid = {
 };
 
 export class BuilderOverlay {
+<<<<<<< 40344300608e609371daf673596f86dd09cda5af
     constructor(
         overlayTarget,
         {
@@ -35,6 +36,11 @@ export class BuilderOverlay {
             mobileBreakpoint,
         }
     ) {
+||||||| 6f09c09717290d9951fa53e4f96dbbfe6b582aad
+    constructor(overlayTarget, { iframe, overlayContainer, history, hasOverlayOptions, next }) {
+=======
+    constructor(overlayTarget, { iframe, overlayContainer, history, hasOverlayOptions, next, isRtl }) {
+>>>>>>> e5acab83a11fd8ba279c41af0fb3122be96ea526
         this.history = history;
         this.next = next;
         this.hasOverlayOptions = hasOverlayOptions;
@@ -53,8 +59,13 @@ export class BuilderOverlay {
             `.e:not(.o_grid_handle), .w:not(.o_grid_handle)`
         );
         this.gridHandles = this.handlesWrapperEl.querySelectorAll(".o_grid_handle");
+<<<<<<< 40344300608e609371daf673596f86dd09cda5af
         this.isMobileView = isMobileView;
         this.mobileBreakpoint = mobileBreakpoint;
+||||||| 6f09c09717290d9951fa53e4f96dbbfe6b582aad
+=======
+        this.isRtl = isRtl;
+>>>>>>> e5acab83a11fd8ba279c41af0fb3122be96ea526
 
         this.initHandles();
         this.initSizing();
@@ -445,6 +456,14 @@ export class BuilderOverlay {
             XY = "YX";
         }
 
+        if (this.isRtl) {
+            if (compass.includes("e")) {
+                compass = compass.replace("e", "w");
+            } else if (compass.includes("w")) {
+                compass = compass.replace("w", "e");
+            }
+        }
+
         const currentConfig = [];
         for (let i = 0; i < compass.length; i++) {
             currentConfig.push(sizingConfig[compass[i]]);
@@ -538,8 +557,12 @@ export class BuilderOverlay {
 
                 // Get the number of pixels by which the pointer moved, compared
                 // to the initial position of the handle.
-                const delta =
-                    ev[`page${dir.XY}`] - dir.initialPageXY + configValues[dir.initialIndex];
+                let deltaRaw = ev[`page${dir.XY}`] - dir.initialPageXY;
+                // In RTL mode, reverse only horizontal movement (X axis).
+                if (dir.XY === "X" && this.isRtl) {
+                    deltaRaw = -deltaRaw;
+                }
+                const delta = deltaRaw + configValues[dir.initialIndex];
 
                 // Compute the indexes of the next step and the step before it,
                 // based on the delta.
