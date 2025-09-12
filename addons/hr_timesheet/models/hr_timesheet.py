@@ -277,11 +277,14 @@ class AccountAnalyticLine(models.Model):
                 raise ValidationError(error_msg)
 
         # 5/ Finally, create the timesheets
+        if self.env.get("hr.leave") is not None:
+            vals_list = [val for val in vals_list if val.get('holiday_id') != self.env["hr.leave"].search([("id", "=", val.get("holiday_id")), ("holiday_status_id.time_type", "=", "other")]).id]
         lines = super().create(vals_list)
-        lines._check_can_create()
-        for line, values in zip(lines, vals_list):
-            if line.project_id:  # applied only for timesheet
-                line._timesheet_postprocess(values)
+        if lines:
+            lines._check_can_create()
+            for line, values in zip(lines, vals_list):
+                if line.project_id:  # applied only for timesheet
+                    line._timesheet_postprocess(values)
         return lines
 
     def write(self, values):
