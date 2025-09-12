@@ -222,3 +222,27 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
             payment_values = WebsiteSale()._get_express_shop_payment_values(self.cart)
 
         self.assertEqual(payment_values['minor_amount'], amount_without_delivery)
+
+    def test_archive_unarchive_program_with_discount_code_rule(self):
+        """Test applying a discount code after archiving/unarchiving program"""
+        program = self.env['loyalty.program'].create({
+            'name': 'Discount delivery',
+            'program_type': 'promo_code',
+            'rule_ids': [Command.create({
+                'code': "FREE",
+                'minimum_amount': 0,
+            })],
+        })
+        program.action_archive()
+        self.env['loyalty.program'].create({
+            'name': 'Discount delivery',
+            'program_type': 'promo_code',
+            'rule_ids': [Command.create({
+                'code': "FREE",
+                'minimum_amount': 0,
+            })],
+        })
+        program.action_unarchive()
+        self.cart._try_apply_code("FREE")
+        rule = self.cart.code_enabled_rule_ids.filtered(lambda r: r.code == "FREE")
+        self.assertEqual(len(rule), 1)
