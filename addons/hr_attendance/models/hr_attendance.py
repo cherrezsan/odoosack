@@ -6,6 +6,7 @@ from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+from functools import wraps
 from operator import itemgetter
 from pytz import timezone
 from random import randint
@@ -21,6 +22,16 @@ from odoo.tools.float_utils import float_compare
 
 def get_google_maps_url(latitude, longitude):
     return "https://maps.google.com?q=%s,%s" % (latitude, longitude)
+
+
+def ensure_attendance_access(func):
+    @wraps(func)
+    def wrapper(self, *args, **kwargs):
+        # to avoid access right issues when accessing employee versions if we don't have `hr.group_hr_user` rights
+        use_sudo = self.env.su or self.env.user.has_group("hr_attendance.group_hr_attendance_officer")
+        self = self.sudo(use_sudo)
+        return func(self, *args, **kwargs)
+    return wrapper
 
 
 class HrAttendance(models.Model):
@@ -456,6 +467,7 @@ class HrAttendance(models.Model):
         return pre_work_time, work_duration, post_work_time, planned_work_duration
 
     @api.model_create_multi
+    @ensure_attendance_access
     def create(self, vals_list):
         res = super().create(vals_list)
         res._update_overtime()
@@ -463,6 +475,7 @@ class HrAttendance(models.Model):
         self.env.add_to_compute(self._fields['validated_overtime_hours'], no_validation)
         return res
 
+    @ensure_attendance_access
     def write(self, vals):
         if vals.get('employee_id') and \
             vals['employee_id'] not in self.env.user.employee_ids.ids and \
@@ -483,6 +496,7 @@ class HrAttendance(models.Model):
             self._update_overtime(attendances_dates)
         return result
 
+    @ensure_attendance_access
     def unlink(self):
         attendances_dates = self._get_attendances_dates()
         res = super().unlink()
