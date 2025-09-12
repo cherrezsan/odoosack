@@ -73,7 +73,10 @@ a dependency towards website editing and customization capabilities.""",
             "mail/static/src/chatter/web_portal/**/*",
             ("include", "discuss.assets_core_common"),
             ("include", "discuss.assets_feature_common"),
-
+        ],
+        "portal.assets_chatter_helpers_no_style": [
+            ("include", "portal.assets_chatter_helpers"),
+            ("remove", "mail/static/src/**/*.scss"),
         ],
         "portal.assets_chatter": [
             ("include", "web._assets_helpers"),
@@ -82,10 +85,9 @@ a dependency towards website editing and customization capabilities.""",
             "web/static/lib/bootstrap/scss/_variables.scss",
             "web/static/lib/bootstrap/scss/_variables-dark.scss",
             ("include", "html_editor.assets_editor"),
-            ("include", "portal.assets_chatter_helpers"),
+            ("include", "portal.assets_chatter_helpers_no_style"),
             "portal/static/src/chatter/core/**/*",
             "portal/static/src/chatter/frontend/**/*",
-            ("remove", "mail/static/src/**/*.scss"),
         ],
         "portal.assets_chatter_style": [
             ("include", "web._assets_helpers"),

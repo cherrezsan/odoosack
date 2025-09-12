@@ -80,6 +80,9 @@ Help your customers with this chat, and analyse their feedback.
         "mail.assets_core_public_web": [
             "im_livechat/static/src/core/public_web/**/*",
         ],
+        "portal.assets_chatter_helpers_no_style": [
+            ("remove", "im_livechat/static/src/**/*.scss"),
+        ],
         'web.assets_frontend': [
             'web/static/src/views/fields/file_handler.*',
             'web/static/src/views/fields/formatters.js',

@@ -24,6 +24,9 @@
         "mail.assets_feature_common": [
             "website_livechat/static/src/**/common/**/*",
         ],
+        "portal.assets_chatter_helpers_no_style": [
+            ("remove", "website_livechat/static/src/**/*.scss"),
+        ],
         'im_livechat.embed_assets_unit_tests_setup': [
             ('remove', 'website_livechat/static/**'),
             "web/static/tests/public/helpers.js",
