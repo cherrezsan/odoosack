@@ -9,10 +9,13 @@ import { getContent } from "./_helpers/selection";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { isTableCell } from "@html_editor/utils/dom_info";
 
-const config = { Plugins: [...MAIN_PLUGINS, SelectionPlaceholderPlugin] };
+const config = {
+    config: { Plugins: [...MAIN_PLUGINS, SelectionPlaceholderPlugin] },
+    options: { sortAttrs: true },
+};
 const PLACEHOLDER = (selected = false) => {
     if (selected) {
-        return `<p data-selection-placeholder="" o-we-hint-text='Type "/" for commands' class="o-we-hint o-horizontal-carret">[]<br></p>`;
+        return `<p class="o-horizontal-carret o-we-hint" data-selection-placeholder="" o-we-hint-text='Type "/" for commands'>[]<br></p>`;
     } else {
         return `<p data-selection-placeholder=""><br></p>`;
     }
@@ -44,7 +47,7 @@ test("a selection placeholder is inserted before a contenteditable=false as firs
         contentBefore: `<div contenteditable="false">a</div><p>b</p>`,
         contentBeforeEdit: `${PLACEHOLDER()}<div contenteditable="false">a</div><p>b</p>`,
         contentAfter: `<div contenteditable="false">a</div><p>b</p>`,
-        config,
+        ...config,
     });
 });
 
@@ -53,7 +56,7 @@ test("a selection placeholder is inserted before a table as first element, and r
         contentBefore: `<table><tbody><tr><td>a</td></tr></tbody></table><p>b</p>`,
         contentBeforeEdit: `${PLACEHOLDER()}<table><tbody><tr><td>a</td></tr></tbody></table><p>b</p>`,
         contentAfter: `<table><tbody><tr><td>a</td></tr></tbody></table><p>b</p>`,
-        config,
+        ...config,
     });
 });
 
@@ -62,7 +65,7 @@ test("a selection placeholder is inserted after a contenteditable=false as last 
         contentBefore: `<p>a</p><div contenteditable="false">b</div>`,
         contentBeforeEdit: `<p>a</p><div contenteditable="false">b</div>${PLACEHOLDER()}`,
         contentAfter: `<p>a</p><div contenteditable="false">b</div>`,
-        config,
+        ...config,
     });
 });
 
@@ -71,7 +74,7 @@ test("a selection placeholder is inserted after a table as last element, and rem
         contentBefore: `<p>a</p><table><tbody><tr><td>b</td></tr></tbody></table>`,
         contentBeforeEdit: `<p>a</p><table><tbody><tr><td>b</td></tr></tbody></table>${PLACEHOLDER()}`,
         contentAfter: `<p>a</p><table><tbody><tr><td>b</td></tr></tbody></table>`,
-        config,
+        ...config,
     });
 });
 
@@ -92,7 +95,7 @@ test("a selection placeholder is inserted between two tables, and removed on cle
             `<table><tbody><tr><td>a</td></tr></tbody></table>
             <table><tbody><tr><td>b</td></tr></tbody></table>`
         ),
-        config,
+        ...config,
     });
 });
 
@@ -113,7 +116,7 @@ test("can navigate in and out of selection placeholders", async () => {
         ),
         stepFunction: async (editor) => {
             await pressArrowKey(editor, "ArrowDown");
-            expect(getContent(editor.editable)).toBe(
+            expect(getContent(editor.editable, config.options)).toBe(
                 unformat(
                     `<p>a</p>
                     <table><tbody><tr><td>b</td></tr></tbody></table>
@@ -124,7 +127,7 @@ test("can navigate in and out of selection placeholders", async () => {
                 { message: "Stepped down into the placeholder." }
             );
             await pressArrowKey(editor, "ArrowRight");
-            expect(getContent(editor.editable)).toBe(
+            expect(getContent(editor.editable, config.options)).toBe(
                 unformat(
                     `<p>a</p>
                     <table><tbody><tr><td>b</td></tr></tbody></table>
@@ -135,7 +138,7 @@ test("can navigate in and out of selection placeholders", async () => {
                 { message: "Stepped down out of the placeholder." }
             );
             await pressArrowKey(editor, "ArrowUp");
-            expect(getContent(editor.editable)).toBe(
+            expect(getContent(editor.editable, config.options)).toBe(
                 unformat(
                     `<p>a</p>
                     <table><tbody><tr><td>b</td></tr></tbody></table>
@@ -146,7 +149,7 @@ test("can navigate in and out of selection placeholders", async () => {
                 { message: "Stepped up into the placeholder." }
             );
             await pressArrowKey(editor, "ArrowLeft");
-            expect(getContent(editor.editable)).toBe(
+            expect(getContent(editor.editable, config.options)).toBe(
                 unformat(
                     `<p>a</p>
                     <table><tbody><tr><td>b[]</td></tr></tbody></table>
@@ -170,7 +173,7 @@ test("can navigate in and out of selection placeholders", async () => {
             <table><tbody><tr><td>d</td></tr></tbody></table>
             <p>e</p>`
         ),
-        config,
+        ...config,
     });
 });
 
@@ -201,7 +204,7 @@ test("moving the carret into a selection placeholder shows a horizontal carret",
             `<table><tbody><tr><td>a</td></tr></tbody></table>[]
             <table><tbody><tr><td>b</td></tr></tbody></table>`
         ),
-        config,
+        ...config,
     });
 });
 
@@ -238,7 +241,7 @@ test("typing in a selection placeholder persists it", async () => {
             <table><tbody><tr><td>d</td></tr></tbody></table>
             <p>e</p>`
         ),
-        config,
+        ...config,
     });
 });
 
@@ -267,7 +270,7 @@ test("moving the carret into a trailing selection placeholder persists it", asyn
             <table><tbody><tr><td>b</td></tr></tbody></table>
             <p>c[]</p>`
         ),
-        config,
+        ...config,
     });
 });
 
@@ -288,7 +291,7 @@ test("enter in a selection placeholder persists it", async () => {
         ),
         stepFunction: async (editor) => {
             await pressArrowKey(editor, "ArrowDown");
-            expect(getContent(editor.editable)).toBe(
+            expect(getContent(editor.editable, config.options)).toBe(
                 unformat(
                     `<p>a</p>
                     <table><tbody><tr><td>b</td></tr></tbody></table>
@@ -304,7 +307,7 @@ test("enter in a selection placeholder persists it", async () => {
         contentAfterEdit: unformat(
             `<p>a</p>
             <table><tbody><tr><td>b</td></tr></tbody></table>
-            <p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>
+            <p class="o-we-hint" o-we-hint-text='Type "/" for commands'>[]<br></p>
             <table><tbody><tr><td>c</td></tr></tbody></table>
             <p>d</p>`
         ),
@@ -315,7 +318,7 @@ test("enter in a selection placeholder persists it", async () => {
             <table><tbody><tr><td>c</td></tr></tbody></table>
             <p>d</p>`
         ),
-        config,
+        ...config,
     });
 });
 
@@ -335,40 +338,39 @@ test("can undo/redo the persiting of selection placeholders", async () => {
         contentBefore: makeContent("b[]"),
         contentBeforeEdit: makeContent("b[]", PLACEHOLDER()),
         stepFunction: async (editor) => {
+            const params = [editor.editable, config.options];
             await insertText(editor, "c");
-            expect(getContent(editor.editable)).toBe(makeContent("bc[]", PLACEHOLDER()), {
+            expect(getContent(...params)).toBe(makeContent("bc[]", PLACEHOLDER()), {
                 message: 'The letter "c" was inserted.',
             });
             await pressArrowKey(editor, "ArrowDown");
             await insertText(editor, "d");
-            expect(getContent(editor.editable)).toBe(makeContent("bc", "<p>d[]</p>"), {
+            expect(getContent(...params)).toBe(makeContent("bc", "<p>d[]</p>"), {
                 message: "The placeholder was persisted.",
             });
             await undo();
-            // Equivalent to `PLACEHOLDER(true)` but with different order of attributes:
-            const selectedPlaceholder = `<p data-selection-placeholder="" class="o-horizontal-carret o-we-hint" o-we-hint-text='Type "/" for commands'>[]<br></p>`;
-            expect(getContent(editor.editable)).toBe(makeContent("bc", selectedPlaceholder), {
+            expect(getContent(...params)).toBe(makeContent("bc", PLACEHOLDER(true)), {
                 message: "Undo un-persisted the placeholder.",
             });
             await redo();
-            expect(getContent(editor.editable)).toBe(makeContent("bc", "<p>d[]</p>"), {
+            expect(getContent(...params)).toBe(makeContent("bc", "<p>d[]</p>"), {
                 message: "Redo re-persisted the placeholder.",
             });
             await undo();
-            expect(getContent(editor.editable)).toBe(makeContent("bc", selectedPlaceholder), {
+            expect(getContent(...params)).toBe(makeContent("bc", PLACEHOLDER(true)), {
                 message: "Undo un-persisted the placeholder again.",
             });
             await undo();
-            expect(getContent(editor.editable)).toBe(makeContent("b[]", PLACEHOLDER()), {
+            expect(getContent(...params)).toBe(makeContent("b[]", PLACEHOLDER()), {
                 message: 'Undo removed the letter "c".',
             });
             await undo();
-            expect(getContent(editor.editable)).toBe(makeContent("b[]", PLACEHOLDER()), {
+            expect(getContent(...params)).toBe(makeContent("b[]", PLACEHOLDER()), {
                 message: "Undo did nothing.",
             });
         },
         contentAfter: makeContent("b[]"),
-        config,
+        ...config,
     });
 });
 
@@ -382,7 +384,7 @@ test("a selection placeholder is restored after deletion from within", async () 
         ),
         stepFunction: async (editor) => {
             await pressArrowKey(editor, "ArrowUp");
-            expect(getContent(editor.editable)).toBe(
+            expect(getContent(editor.editable, config.options)).toBe(
                 unformat(
                     `${PLACEHOLDER(true)}
                     <table><tbody><tr><td>a</td></tr></tbody></table>
@@ -399,7 +401,7 @@ test("a selection placeholder is restored after deletion from within", async () 
             ${PLACEHOLDER()}`
         ),
         contentAfter: `<table><tbody><tr><td>[]a</td></tr></tbody></table>`,
-        config,
+        ...config,
     });
 });
 
@@ -421,6 +423,6 @@ test("a selection placeholder is restored after deletion from without", async ()
             ${PLACEHOLDER()}`
         ),
         contentAfter: `<table><tbody><tr><td>[]a</td></tr></tbody></table>`,
-        config,
+        ...config,
     });
 });
