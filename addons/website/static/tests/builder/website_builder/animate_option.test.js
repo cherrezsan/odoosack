@@ -2,11 +2,7 @@ import { expandToolbar } from "@html_editor/../tests/_helpers/toolbar";
 import { describe, expect, test } from "@odoo/hoot";
 import { queryFirst, queryOne, waitFor } from "@odoo/hoot-dom";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
-import {
-    defineWebsiteModels,
-    setupWebsiteBuilder,
-    waitForEndOfOperation,
-} from "../website_helpers";
+import { defineWebsiteModels, setupWebsiteBuilder } from "../website_helpers";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 
 defineWebsiteModels();
@@ -198,7 +194,7 @@ test("animation=onScroll should not be visible when the animation is limited", a
     await contains(".options-container [data-label='Animation'] .dropdown-toggle").click();
     expect(".o-dropdown--menu [data-action-value='onScroll']").not.toHaveCount();
 });
-test.skip("visibility of animation animation=onHover", async () => {
+test("visibility of animation animation=onHover", async () => {
     function expectOnHoverOptions(options) {
         const labels = [
             "Effect",
@@ -227,51 +223,47 @@ test.skip("visibility of animation animation=onHover", async () => {
         }
     }
 
-    const { waitDomUpdated } = await setupWebsiteBuilder(`
+    const { waitDomUpdated, getEditor } = await setupWebsiteBuilder(`
         <div class="test-options-target">
             ${testImg}
         </div>
     `);
     await contains(":iframe .test-options-target img").click();
 
-    // NOTE: we use waitDomUpdated and waitForEndOfOperation because setting the
+    const waitOperationAndUpdate = () => getEditor().shared.operation.next().then(waitDomUpdated);
+
+    // NOTE: we use waitDomUpdated and operation.next() because setting the
     // hover effect may take some time (and setting "On Hover" sets a default)
 
     await contains(".options-container [data-label='Animation'] .dropdown-toggle").click();
     await contains(".o-dropdown--menu [data-action-value='onHover']").click();
-    await waitForEndOfOperation();
-    await waitDomUpdated();
+    await waitOperationAndUpdate();
     expect(".options-container [data-label='Animation'] .o-dropdown").toHaveText("On Hover");
     expectOnHoverOptions({ Effect: "Overlay", Color: 1 });
 
     await contains(".options-container [data-label='Effect'] .dropdown-toggle").click();
     await contains(".o-dropdown--menu [data-action-value='image_zoom_in']").click();
-    await waitForEndOfOperation();
-    await waitDomUpdated();
+    await waitOperationAndUpdate();
     expectOnHoverOptions({ Effect: "Zoom In", Intensity: 1, Overlay: 1 });
 
     await contains(".options-container [data-label='Effect'] .dropdown-toggle").click();
     await contains(".o-dropdown--menu [data-action-value='image_zoom_out']").click();
-    await waitForEndOfOperation();
-    await waitDomUpdated();
+    await waitOperationAndUpdate();
     expectOnHoverOptions({ Effect: "Zoom Out", Intensity: 1, Overlay: 1 });
 
     await contains(".options-container [data-label='Effect'] .dropdown-toggle").click();
     await contains(".o-dropdown--menu [data-action-value='dolly_zoom']").click();
-    await waitForEndOfOperation();
-    await waitDomUpdated();
+    await waitOperationAndUpdate();
     expectOnHoverOptions({ Effect: "Dolly Zoom", Intensity: 1, Overlay: 1 });
 
     await contains(".options-container [data-label='Effect'] .dropdown-toggle").click();
     await contains(".o-dropdown--menu [data-action-value='outline']").click();
-    await waitForEndOfOperation();
-    await waitDomUpdated();
+    await waitOperationAndUpdate();
     expectOnHoverOptions({ Effect: "Outline", Color: 1, "Stroke Width": 1 });
 
     await contains(".options-container [data-label='Effect'] .dropdown-toggle").click();
     await contains(".o-dropdown--menu [data-action-value='image_mirror_blur']").click();
-    await waitForEndOfOperation();
-    await waitDomUpdated();
+    await waitOperationAndUpdate();
     expectOnHoverOptions({ Effect: "Mirror Blur", Intensity: 1 });
 });
 test("animation=onHover should not be visible when the image is a device shape", async () => {
