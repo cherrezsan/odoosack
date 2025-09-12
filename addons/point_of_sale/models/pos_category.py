@@ -69,11 +69,8 @@ class PosCategory(models.Model):
             category.has_image = bool(category.image_128)
 
     def _get_descendants(self):
-        available_categories = self
-        for child in self.child_ids:
-            available_categories |= child
-            available_categories |= child._get_descendants()
-        return available_categories
+        """ Returns the descendants recordset of the current category. """
+        return self.env['pos.category'].search([('id', 'not in', self.ids), ('parent_id', 'child_of', self.ids)])
 
     @api.constrains('hour_until', 'hour_after')
     def _check_hour(self):
