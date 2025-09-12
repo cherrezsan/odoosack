@@ -2,6 +2,7 @@
 
 import logging
 from datetime import timedelta
+from functools import wraps
 
 from odoo import _, api, fields, models, modules, tools
 from odoo.exceptions import UserError
@@ -12,6 +13,29 @@ from odoo.addons.account_peppol.tools.demo_utils import handle_demo
 
 _logger = logging.getLogger(__name__)
 BATCH_SIZE = 50
+
+
+def peppol_canary_feature(code: str, /, *, expected_kwargs=()):
+    expected = tuple(expected_kwargs or ())
+
+    def deco(func):
+        @wraps(func)
+        def wrapper(self, *args, **kwargs):
+            self.ensure_one()
+
+            if not (feat := (self.company_id.peppol_metadata or {}).get('features', {}).get(code, {})):
+                return
+            if isinstance(feat, bool):
+                if expected:
+                    return
+                return func(self, *args, **kwargs)
+            if isinstance(feat, dict):
+                if any(k not in feat for k in expected):
+                    return
+                return func(self, *args, **kwargs, **{k: feat[k] for k in expected})
+            return
+        return wrapper
+    return deco
 
 
 class Account_Edi_Proxy_ClientUser(models.Model):
@@ -187,6 +211,15 @@ class Account_Edi_Proxy_ClientUser(models.Model):
     def _cron_peppol_webhook_keepalive(self):
         edi_users = self.search([('company_id.account_peppol_proxy_state', 'in', ['sender', 'receiver'])])
         edi_users._peppol_reset_webhook()
+
+    def _cron_peppol_update_metadata(self):
+        edi_users = self.search([('proxy_type', '=', 'peppol')])
+        for edi_user in edi_users:
+            try:
+                edi_user._peppol_update_metadata()
+            except AccountEdiProxyError as e:
+                _logger.error('Error while updating Peppol metadata: %s', e)
+                continue
 
     # -------------------------------------------------------------------------
     # BUSINESS ACTIONS
@@ -583,3 +616,54 @@ class Account_Edi_Proxy_ClientUser(models.Model):
     def _peppol_reset_webhook(self):
         for edi_user in self:
             edi_user._call_peppol_proxy('/api/peppol/2/set_webhook', params={'webhook_url': edi_user.company_id._get_peppol_webhook_endpoint(), 'token': edi_user._generate_webhook_token()})
+
+    @peppol_canary_feature('rate_limiting_ui')
+    def _peppol_get_remaining_send_quota(self) -> int | None:
+        # this is not accessed often, but needs to be up-to-date when accessed
+        # so we keep it in the metadata state, and update it if the result is older than 1 min
+        self.ensure_one()
+        metadata = self.company_id.peppol_metadata
+        state = metadata.setdefault('state', {})
+        quota = state.setdefault('quota', {})
+        last_update = quota.get('last_update', 0)
+
+        # use transaction time to avoid fetching multiple times in the same transaction
+        if last_update < self.env.cr.now().timestamp() - 30:
+            try:
+                quota_info = self._call_peppol_proxy('/api/peppol/1/get_quota')
+            except AccountEdiProxyError as e:
+                _logger.error('Error while fetching Peppol quota information: %s', e)
+                return
+            else:
+                remaining_quota = quota_info.get('remaining_quota')
+                if remaining_quota is not None:
+                    quota.update({
+                        'remaining_quota': remaining_quota,
+                        'last_update': self.env.cr.now().timestamp(),
+                    })
+                    self.company_id.peppol_metadata = metadata
+
+        if 'remaining_quota' in quota:
+            return quota['remaining_quota']
+
+    @api.model
+    def _peppol_get_default_feature_flags(self):
+        self.ensure_one()
+        return {
+            'rate_limiting_ui': False,
+        }
+
+    def _peppol_update_metadata(self):
+        self.ensure_one()
+        features_flags = self._call_peppol_proxy(
+            '/api/peppol/1/get_features',
+            params={
+                'available_features': list(self._peppol_get_default_feature_flags().keys())
+            }
+        )
+        out = self.company_id.peppol_metadata or {}
+
+        out['features'] = self._peppol_get_default_feature_flags() | features_flags
+
+        self.company_id.peppol_metadata = out
+        self.company_id.peppol_metadata_updated_at = self.env.cr.now()

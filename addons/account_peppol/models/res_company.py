@@ -94,7 +94,8 @@ class ResCompany(models.Model):
     peppol_external_provider = fields.Char(tracking=True)
     peppol_can_send = fields.Boolean(compute='_compute_peppol_can_send')
     peppol_parent_company_id = fields.Many2one(comodel_name='res.company', compute='_compute_peppol_parent_company_id')
-    # IAP-driven metadata with additive keys
+
+    # schema: {"features": {"feature1": true, "feature2": {"arg1": "value"}}, "state": {"key": "value"}} 
     peppol_metadata = fields.Json(string='Peppol Metadata')
     peppol_metadata_updated_at = fields.Datetime(string='Peppol meta updated at')
 
@@ -152,6 +153,7 @@ class ResCompany(models.Model):
         self.account_peppol_proxy_state = 'not_registered'
         self.account_peppol_migration_key = False
         if not soft:
+            self.peppol_metadata = {}
             self.peppol_external_provider = False
             self.peppol_eas = False
             self.peppol_endpoint = False
