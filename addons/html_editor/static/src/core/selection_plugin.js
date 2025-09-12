@@ -1,6 +1,7 @@
 import { closestBlock } from "@html_editor/utils/blocks";
 import {
     getDeepestPosition,
+    isContentEditable,
     isMediaElement,
     isProtected,
     isProtecting,
@@ -204,7 +205,7 @@ export class SelectionPlugin extends Plugin {
     resources = {
         user_commands: { id: "selectAll", run: this.selectAll.bind(this) },
         shortcuts: [{ hotkey: "control+a", commandId: "selectAll" }],
-        is_node_editable_predicates: (node) => node.parentElement?.isContentEditable,
+        is_node_editable_predicates: (node) => isContentEditable(node),
     };
 
     setup() {
