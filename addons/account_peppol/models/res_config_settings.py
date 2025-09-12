@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-
 from odoo import _, api, fields, models, modules, tools
 from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING
+from odoo.addons.account_peppol.models.res_partner import PEPPOL_MANDATORY_EAS
 from odoo.addons.account_peppol.tools.demo_utils import handle_demo
 
 # at the moment, only European countries are accepted
@@ -143,6 +143,13 @@ class ResConfigSettings(models.TransientModel):
             raise UserError(
                 _('Cannot register a user with a %s application', self.account_peppol_proxy_state))
 
+        company_country = self.company_id.country_id
+        company_eas = self.company_id.partner_id.peppol_eas
+        if company_country.code in PEPPOL_MANDATORY_EAS and not company_eas in PEPPOL_MANDATORY_EAS[company_country.code]:
+            mandatory_eas = PEPPOL_MANDATORY_EAS[company_country.code]
+            eas_translations = dict(self.env['ir.model.fields'].get_field_selection('res.partner', 'peppol_eas'))
+            eas_translated = ', '.join([eas_translations.get(eas) for eas in mandatory_eas])
+            raise ValidationError(_("In %s, you must register with: %s.", company_country.name, eas_translated))
         if not self.account_peppol_phone_number:
             raise ValidationError(_("Please enter a mobile number to verify your application."))
         if not self.account_peppol_contact_email:
