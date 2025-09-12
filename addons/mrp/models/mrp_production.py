@@ -921,8 +921,11 @@ class MrpProduction(models.Model):
                 if picking_type != production.picking_type_id:
                     production.name = picking_type.sequence_id.next_by_id()
                     moves_to_reassign |= production.move_raw_ids
-
         res = super(MrpProduction, self).write(vals)
+        if any(wo.state == "progress" for wo in self.workorder_ids) and any(move.state == "assigned" for move in self.move_raw_ids) and "move_raw_ids" in vals:
+            for i in range(len(vals['move_raw_ids'])):
+                if any(isinstance(x, dict) and x.get("state") == "draft" for x in vals['move_raw_ids'][0]):
+                    self.move_raw_ids[-(i+1)].state = 'draft'
 
         for production in self:
             if 'date_start' in vals and not self.env.context.get('force_date', False):
@@ -1352,7 +1355,7 @@ class MrpProduction(models.Model):
             if production.state in ('done', 'cancel'):
                 continue
             additional_moves = production.move_raw_ids.filtered(
-                lambda move: move.state == 'draft'
+                lambda move: move.state == 'draft' #or production = assigned and a move doesn't exist for this production
             )
             additional_moves._adjust_procure_method()
             moves_to_confirm |= additional_moves
