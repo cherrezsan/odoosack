@@ -21,8 +21,16 @@ registry.category("web_tour.tours").add('tour_shop_multi_checkbox', {
         run: "click",
     },
     {
+<<<<<<< 7170f1418cd2d2803e3bd7a054be7edff86e8177
         content: 'check third option is not selectable',
         trigger: 'input[data-attribute-name="Options"][data-value-name="Option 3"][disabled]',
+||||||| 3b16debc6d6557334082fdf841b20ef0e31fc9d2
+        content: 'check third option is not selectable',
+        trigger: 'input[data-attribute_name="Options"][data-value_name="Option 3"][disabled]',
+=======
+        content: "check third option is not available",
+        trigger: 'input[data-attribute_name="Options"][data-value_name="Option 3"].css_not_available',
+>>>>>>> a8759a8cf4d93eaa248782e11e02ddddfa4cda5f
     },
     {
         content: 'click on the second option to select it',

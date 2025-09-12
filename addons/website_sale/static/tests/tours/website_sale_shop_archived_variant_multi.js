@@ -31,8 +31,8 @@ registry.category("web_tour.tours").add('tour_shop_archived_variant_multi', {
         run: "click",
     },
     {
-        content: "check that brand b is not clickable",
-        trigger: '.css_not_available input[disabled]',
+        content: "check that brand b is not available",
+        trigger: '.css_not_available input.css_not_available',
     },
     {
         content: "change second variant to make brand b available",
@@ -40,8 +40,16 @@ registry.category("web_tour.tours").add('tour_shop_archived_variant_multi', {
         run: "click",
     },
     {
+<<<<<<< 7170f1418cd2d2803e3bd7a054be7edff86e8177
         content: "check if brand b is clickable again",
         trigger: 'input[data-attribute-name="Brand"][data-value-name="Brand B"]',
+||||||| 3b16debc6d6557334082fdf841b20ef0e31fc9d2
+        content: "check if brand b is clickable again",
+        trigger: 'input[data-attribute_name="Brand"][data-value_name="Brand B"]',
+=======
+        content: "check if brand b is available again",
+        trigger: 'input[data-value_name="Brand B"]:not(:has(.css_not_available))',
+>>>>>>> a8759a8cf4d93eaa248782e11e02ddddfa4cda5f
         run: "click",
     },
 ]});
