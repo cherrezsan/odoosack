@@ -50,6 +50,8 @@ class AccountMove(models.Model):
                     qr_node = root.xpath('//*[local-name()="ID"][text()="QR"]/following-sibling::*/*')[0]
                     qr_code_str = qr_node.text
                 move.l10n_sa_qr_code_str = qr_code_str
+                if not qr_code_str:
+                    phase_one_moves |= move
             else:
                 # In the case where the Invoice is not a ZATCA invoice, or is Phase 1, or is not confirmed,
                 # we call super to trigger the initial QR code generation for Phase 1
