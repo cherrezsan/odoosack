@@ -13,12 +13,17 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            &:not(.fa-2x, .fa-3x, .fa-4x, .fa-5x) {
+            &:not(.small_social_icon, .fa-2x, .fa-3x, .fa-4x, .fa-5x) {
                 &.rounded-circle,
                 &.rounded {
                     width: $-size - .5rem;
                     height: $-size - .5rem;
                 }
+            }
+            &.small_social_icon {
+                width: $-size - 1rem;
+                height: $-size - 1rem;
+                font-size: 0.875em;
             }
         }
         margin: .2rem;

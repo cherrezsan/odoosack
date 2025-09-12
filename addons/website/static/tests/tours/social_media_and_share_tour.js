@@ -60,7 +60,7 @@ function getSnippetTests(snippetId, snippetName) {
             `${selector}[data-icon-underline="hover"]`
         ),
         ...checkOptionAction(snippetName, "Link Style", "Always Underline", `Verify link style is set to 'always' for ${snippetName}`, `${selector}[data-icon-underline="always"]`),
-        ...checkOptionAction(snippetName, "Size", "Small", `Verify fa-sm is applied on ${snippetName} icon`, `${selector} i:first-child.small_icon`),
+        ...checkOptionAction(snippetName, "Size", "Small", `Verify fa-sm is applied on ${snippetName} icon`, `${selector} i:first-child.small_social_icon`),
         ...checkOptionAction(snippetName, "Size", "Medium", `Verify medium size is applied on ${snippetName} icon`, `${selector} i:first-child`),
         ...checkOptionAction(snippetName, "Size", "Large", `Verify fa-2x is applied on ${snippetName} icon`, `${selector} i:first-child.fa-2x`),
         ...checkOptionAction(snippetName, "Size", "Huge", `Verify fa-3x is applied on ${snippetName} icon`, `${selector} i:first-child.fa-3x`),

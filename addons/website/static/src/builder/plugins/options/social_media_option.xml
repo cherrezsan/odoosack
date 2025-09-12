@@ -21,7 +21,7 @@
 
     <BuilderRow label.translate="Size">
         <BuilderSelect applyTo="'.fa'">
-            <BuilderSelectItem classAction="'small_icon'">Small</BuilderSelectItem>
+            <BuilderSelectItem classAction="'small_social_icon'">Small</BuilderSelectItem>
             <BuilderSelectItem classAction="''">Medium</BuilderSelectItem>
             <BuilderSelectItem classAction="'fa-2x'">Large</BuilderSelectItem>
             <BuilderSelectItem classAction="'fa-3x'">Huge</BuilderSelectItem>
