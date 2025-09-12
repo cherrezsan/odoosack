@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 {
     'name': 'Discuss',
     'version': '1.19',
@@ -137,8 +135,33 @@ For more specific needs, you may also assign custom-defined actions
     'application': True,
     'post_init_hook': '_mail_post_init',
     'assets': {
+        "discuss.assets_core_common": [
+            "mail/static/src/discuss/core/common/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
+        "discuss.assets_feature_common": [
+            "mail/static/src/discuss/**/common/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
+        "mail.assets_core_common": [
+            "mail/static/src/model/**/*",
+            "mail/static/src/core/common/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
+        "mail.assets_core_public_web": [
+            "mail/static/src/core/public_web/**/*",
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
+        "mail.assets_core_web": [
+            "mail/static/src/core/web/**/*",
+        ],
+        "mail.assets_feature_common": [
+            "mail/static/src/**/common/**/*",
+            ("remove", "mail/static/src/discuss/**/*"),
+            ("remove", "mail/static/src/**/*.dark.scss"),
+        ],
         'web._assets_primary_variables': [
-            'mail/static/src/**/primary_variables.scss',
+            'mail/static/src/primary_variables.scss',
         ],
         'web.assets_backend': [
             # depends on BS variables, can't be loaded in assets_primary or assets_secondary
@@ -146,22 +169,21 @@ For more specific needs, you may also assign custom-defined actions
             'mail/static/src/scss/*.scss',
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
             'mail/static/src/js/**/*',
-            'mail/static/src/model/**/*',
-            'mail/static/src/core/common/**/*',
-            'mail/static/src/core/public_web/**/*',
+            ("include", "mail.assets_core_common"),
+            ("include", "mail.assets_core_public_web"),
             'mail/static/src/core/web_portal/**/*',
-            'mail/static/src/core/web/**/*',
-            'mail/static/src/**/common/**/*',
+            ("include", "mail.assets_core_web"),
+            ("include", "mail.assets_feature_common"),
             'mail/static/src/**/public_web/**/*',
             'mail/static/src/**/web_portal/**/*',
             'mail/static/src/**/web/**/*',
             ('remove', 'mail/static/src/**/*.dark.scss'),
             # discuss (loaded last to fix dependencies)
             ('remove', 'mail/static/src/discuss/**/*'),
-            'mail/static/src/discuss/core/common/**/*',
+            ("include", "discuss.assets_core_common"),
             'mail/static/src/discuss/core/public_web/**/*',
             'mail/static/src/discuss/core/web/**/*',
-            'mail/static/src/discuss/**/common/**/*',
+            ("include", "discuss.assets_feature_common"),
             'mail/static/src/discuss/**/public_web/**/*',
             'mail/static/src/discuss/**/web/**/*',
             ('remove', 'mail/static/src/discuss/**/*.dark.scss'),
@@ -236,20 +258,19 @@ For more specific needs, you may also assign custom-defined actions
 
             ("include", "html_editor.assets_editor"),
 
-            'mail/static/src/model/**/*',
-            'mail/static/src/core/common/**/*',
-            'mail/static/src/core/public_web/**/*',
-            'mail/static/src/**/common/**/*',
+            ("include", "mail.assets_core_common"),
+            ("include", "mail.assets_core_public_web"),
+            ("include", "mail.assets_feature_common"),
             'mail/static/src/**/public_web/**/*',
             'mail/static/src/**/public/**/*',
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
             ('remove', 'mail/static/src/**/*.dark.scss'),
             # discuss (loaded last to fix dependencies)
             ('remove', 'mail/static/src/discuss/**/*'),
-            'mail/static/src/discuss/core/common/**/*',
+            ("include", "discuss.assets_core_common"),
             'mail/static/src/discuss/core/public_web/**/*',
             'mail/static/src/discuss/core/public/**/*',
-            'mail/static/src/discuss/**/common/**/*',
+            ("include", "discuss.assets_feature_common"),
             'mail/static/src/discuss/**/public_web/**/*',
             'mail/static/src/discuss/**/public/**/*',
             ('remove', 'mail/static/src/discuss/**/*.dark.scss'),

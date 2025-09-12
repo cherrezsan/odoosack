@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
@@ -19,8 +18,10 @@ This module allows a customer to give rating.
     ],
     'installable': True,
     'assets': {
-        'web.assets_backend': [
+        "mail.assets_core_common": [
             "rating/static/src/core/common/**/*",
+        ],
+        "mail.assets_core_web": [
             "rating/static/src/core/web/**/*",
         ],
         'web.assets_frontend': [
@@ -28,12 +29,6 @@ This module allows a customer to give rating.
         ],
         'web.assets_unit_tests': [
             'rating/static/tests/**/*',
-        ],
-        "mail.assets_public": [
-            "rating/static/src/core/common/**/*",
-        ],
-        "portal.assets_chatter": [
-            "rating/static/src/core/common/**/*",
         ],
     },
     'author': 'Odoo S.A.',
