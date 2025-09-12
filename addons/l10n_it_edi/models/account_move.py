@@ -324,6 +324,7 @@ class AccountMove(models.Model):
             # This deviates from Odoo's standard behavior and must be reviewed if the issue gets fixed.
             description = description and description.replace('\n', ' ').strip() or "NO NAME"
 
+<<<<<<< 42ad33153c30a8e9dceaa2ee2067b05cf97ac498
             # Price unit.
             if quantity:
                 it_values['prezzo_unitario'] = base_line['gross_price_subtotal'] / quantity
@@ -379,6 +380,39 @@ class AccountMove(models.Model):
                 'quantita': quantity,
                 'quantita_pd': quantita_pd,
                 'ritenuta': None,
+||||||| d1cab127e0e415997bc236ead85481f3dacb701f
+            invoice_lines.append({
+                'line': line,
+                'line_number': num + 1,
+                'description': description or 'NO NAME',
+                'subtotal_price_eur': line_dict['currency'].round(line_dict['subtotal_price_eur']),
+                'subtotal_price': line_dict['currency'].round(line_dict['price_subtotal']),
+                'unit_price': line_dict['price_unit'],
+                'discount_amount': 0,  # kept because we didn't do a get in the line we removed from the template
+                'vat_tax': line.tax_ids.flatten_taxes_hierarchy().filtered(lambda t: t._l10n_it_filter_kind('vat') and t.amount >= 0),
+                'downpayment_moves': downpayment_moves,
+                'discount_type': (
+                    'SC' if line.discount > 0
+                    else 'MG' if line.discount < 0
+                    else False
+                )
+=======
+            invoice_lines.append({
+                'line': line,
+                'line_number': num + 1,
+                'description': description or 'NO NAME',
+                'subtotal_price_eur': line_dict['currency'].round(line_dict['subtotal_price_eur']),
+                'subtotal_price': line_dict['currency'].round(line_dict['price_subtotal']),
+                'unit_price': line_dict['price_unit'],
+                'discount_amount': 0,  # kept because we didn't do a get in the line we removed from the template
+                'vat_tax': line.tax_ids._l10n_it_filter_kind('vat'),
+                'downpayment_moves': downpayment_moves,
+                'discount_type': (
+                    'SC' if line.discount > 0
+                    else 'MG' if line.discount < 0
+                    else False
+                )
+>>>>>>> 2bdb8fbc4ff62b84a2ccfeab408c480ae9ad09b3
             })
 
     def _l10n_it_edi_get_tax_lines_xml_values(self, base_lines_aggregated_values, values_per_grouping_key):
@@ -1440,18 +1474,35 @@ class AccountMove(models.Model):
         return errors
 
     def _l10n_it_edi_export_taxes_check(self):
-        if move_lines := self.mapped("invoice_line_ids").filtered(lambda line:
+        return self._l10n_it_edi_check_lines_for_tax_kind('vat', _('VAT'))
+
+    def _l10n_it_edi_check_lines_for_tax_kind(self, kind_code, kind_desc, min_len=1):
+        assert min_len in (0, 1)
+        if self.invoice_line_ids.filtered(lambda line:
             line.display_type == 'product'
-            and len(line.tax_ids.flatten_taxes_hierarchy()._l10n_it_filter_kind('vat')) != 1
+            and not (min_len <= len(line.tax_ids._l10n_it_filter_kind(kind_code)) <= 1)
         ):
             return {
+<<<<<<< 42ad33153c30a8e9dceaa2ee2067b05cf97ac498
                 'l10n_it_edi_move_only_one_vat_tax_per_line': {
                     'message': _("Invoices must have exactly one VAT tax set per line."),
+||||||| d1cab127e0e415997bc236ead85481f3dacb701f
+                'move_only_one_vat_tax_per_line': {
+                    'message': _("Invoices must have exactly one VAT tax set per line."),
+=======
+                f'move_{kind_code}_tax_per_line': {
+                    'message': _(
+                        "Invoices must have %s one %s tax set per line.",
+                        _("exactly") if min_len == 1 else _("at most"),
+                        kind_desc
+                    ),
+>>>>>>> 2bdb8fbc4ff62b84a2ccfeab408c480ae9ad09b3
                     **({
                         'action_text': _("View invoice(s)"),
-                        'action': move_lines.mapped("move_id")._get_records_action(name=_("Check taxes on invoice lines")),
+                        'action': self._get_records_action(name=_("Check taxes on invoice lines")),
                     } if len(self) > 1 else {})
-                }}
+                }
+            }
         return {}
 
     def _l10n_it_edi_get_formatters(self):
