@@ -3,7 +3,15 @@ import { Notebook } from "@web/core/notebook/notebook";
 import { formatDateTime } from "@web/core/l10n/dates";
 import { useService } from "@web/core/utils/hooks";
 import { memoize } from "@web/core/utils/functions";
-import { Component, onMounted, useState, markup, onWillStart, onWillDestroy } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    useState,
+    markup,
+    onWillStart,
+    onWillDestroy,
+    htmlEscape,
+} from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { HtmlViewer } from "@html_editor/components/html_viewer/html_viewer";
@@ -11,6 +19,7 @@ import { READONLY_MAIN_EMBEDDINGS } from "@html_editor/others/embedded_component
 import { browser } from "@web/core/browser/browser";
 import { cookie } from "@web/core/browser/cookie";
 import { loadBundle } from "@web/core/assets";
+import { htmlReplaceAll } from "@web/core/utils/html";
 
 const { DateTime } = luxon;
 
@@ -133,7 +142,7 @@ export class HistoryDialog extends Component {
                 "html_field_history_get_comparison_at_revision",
                 [this.props.recordId, this.props.versionedFieldName, revisionId]
             );
-            return markup(this._removeExternalBlockHtml(comparison));
+            return this._removeExternalBlockHtml(markup(comparison));
         }.bind(this)
     );
 
@@ -172,8 +181,8 @@ export class HistoryDialog extends Component {
                 if (!curentContent || !curentContent.length) {
                     return this.props.noContentHelper;
                 }
-                return markup(
-                    this._removeExternalBlockHtml(curentContent[0][this.props.versionedFieldName])
+                return this._removeExternalBlockHtml(
+                    markup(curentContent[0][this.props.versionedFieldName])
                 );
             }
             const content = await this.orm.call(
@@ -181,7 +190,7 @@ export class HistoryDialog extends Component {
                 "html_field_history_get_content_at_revision",
                 [this.props.recordId, this.props.versionedFieldName, revisionId]
             );
-            return markup(this._removeExternalBlockHtml(content));
+            return this._removeExternalBlockHtml(markup(content));
         }.bind(this)
     );
 
@@ -192,12 +201,12 @@ export class HistoryDialog extends Component {
         this.env.services.ui.unblock();
     }
 
-    _removeExternalBlockHtml(str) {
+    _removeExternalBlockHtml(baseHtml) {
         const filteringRegex = /<[a-z ]+data-embedded="(?:(?!<).)+<\/[a-z]+>/gim;
-        return str.replace(
-            filteringRegex,
-            `<div class="embedded-history-dialog-placeholder">${_t("Dynamic element")}</div>`
-        );
+        const placeholderHtml = markup`<div class="embedded-history-dialog-placeholder">${htmlEscape(
+            _t("Dynamic element")
+        )}</div>`;
+        return htmlReplaceAll(baseHtml, filteringRegex, () => placeholderHtml);
     }
 
     /**
