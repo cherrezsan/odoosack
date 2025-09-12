@@ -138,6 +138,8 @@ class HrApplicant(models.Model):
     refuse_date = fields.Datetime('Refuse Date')
     talent_pool_ids = fields.Many2many(comodel_name="hr.talent.pool", string="Talent Pools")
     pool_applicant_id = fields.Many2one("hr.applicant", index='btree_not_null')
+    root_applicant_id = fields.Many2one("hr.applicant", index='btree_not_null')
+    is_obsolete = fields.Boolean()
     is_pool_applicant = fields.Boolean(compute="_compute_is_pool")
     is_applicant_in_pool = fields.Boolean(
         compute="_compute_is_applicant_in_pool", search="_search_is_applicant_in_pool"
@@ -621,6 +623,21 @@ class HrApplicant(models.Model):
             if not applicant.stage_id.hired_stage:
                 applicant.date_closed = False
 
+    def _flag_obsolete_applicants(self):
+        self.ensure_one()
+        duplicates_domain = self._get_similar_applicants_domain(ignore_talent=True)
+        duplicates_including_me = self.search(duplicates_domain, limit=2)
+        duplicated_applicant = duplicates_including_me - self
+
+        # Duplicate has been found, point to the root of the duplicant and flag it.
+        if duplicated_applicant:
+            self.root_applicant_id = duplicated_applicant.root_applicant_id
+            if not duplicated_applicant.is_obsolete:
+                duplicated_applicant.is_obsolete = True
+        # If no root applicant is assigned, point to itself (root component).
+        elif not self.root_applicant_id:
+            self.root_applicant_id = self
+
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
 
@@ -641,6 +658,9 @@ class HrApplicant(models.Model):
                 vals['email_from'] = vals['email_from'].strip()
         applicants = super().create(vals_list)
         applicants.sudo().interviewer_ids._create_recruitment_interviewers()
+
+        for applicant in applicants:
+            applicant._flag_obsolete_applicants()
 
         if (applicants.interviewer_ids.partner_id - self.env.user.partner_id):
             for applicant in applicants:
@@ -684,6 +704,8 @@ class HrApplicant(models.Model):
         res = super().write(vals)
 
         for applicant in self:
+            if not applicant.is_obsolete:
+                applicant._flag_obsolete_applicants()
             if applicant.pool_applicant_id and applicant != applicant.pool_applicant_id and (not applicant.is_pool_applicant):
                 if 'email_from' in vals:
                     applicant.pool_applicant_id.email_from = vals['email_from']
@@ -1092,7 +1114,23 @@ class HrApplicant(models.Model):
                 {'stage_id': applicant.job_id.id and default_stage[applicant.job_id.id],
                  'refuse_reason_id': False})
 
+
     def action_archive(self):
+        for applicant in self:
+            child_duplicates = HrApplicant.search([
+                ('root_applicant_id', '=', applicant.id),
+                ('id', 'not in', self.ids),
+            ])
+            if child_duplicates:
+                # We must remove ALL the nodes being archived (self) from the candidates.
+                new_root_candidates = child_duplicates - self
+                if new_root_candidates:
+                    # Any node can be the new root, as all nodes will follow this root.
+                    any_candidate = new_root_candidates[0]
+                    # Point the current node to be archive to the new root is needed
+                    # in case the it is unarchived for auto-retrieving its component.
+                    (new_root_candidates + applicant).root_applicant_id = any_candidate
+
         return super(HrApplicant, self.with_context(just_unarchived=True)).action_archive()
 
     def action_unarchive(self):
