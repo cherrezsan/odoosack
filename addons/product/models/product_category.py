@@ -59,3 +59,9 @@ class ProductCategory(models.Model):
             return super()._compute_display_name()
         for record in self:
             record.display_name = record.name
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        if default and 'name' in default:
+            return vals_list
+        return [dict(vals, name=self.env._("%s (copy)", category.name)) for category, vals in zip(self, vals_list)]
