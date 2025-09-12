@@ -38,6 +38,21 @@ class ProductTemplate(models.Model):
             category_ids = categories._search([], order=order, access_rights_uid=SUPERUSER_ID)
         return categories.browse(category_ids)
 
+    def _read_group_raw(self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True):
+        res = super()._read_group_raw(domain, fields, groupby, offset, limit, orderby, lazy)
+        if "taxes_id" in groupby:
+            filtered = []
+            for r in res:
+                tax_val = r.get("taxes_id")
+                if not tax_val:
+                    filtered.append(r)
+                else:
+                    tax_id = tax_val[0]
+                    if self.env["account.tax"].browse(tax_id).active:
+                        filtered.append(r)
+            res = filtered
+        return res
+
     name = fields.Char('Name', index='trigram', required=True, translate=True)
     sequence = fields.Integer('Sequence', default=1, help='Gives the sequence order when displaying a product list')
     description = fields.Html(
