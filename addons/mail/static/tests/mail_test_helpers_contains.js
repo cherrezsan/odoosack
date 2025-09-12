@@ -1,10 +1,12 @@
 /** @odoo-module alias=@web/../tests/utils default=false */
 
 import { __debug__, after, afterEach, expect, getFixture } from "@odoo/hoot";
-import { queryAll, queryFirst } from "@odoo/hoot-dom";
+import { manuallyDispatchProgrammaticEvent, queryAll, queryFirst } from "@odoo/hoot-dom";
 import { Deferred, animationFrame, tick } from "@odoo/hoot-mock";
 import { isMacOS } from "@web/core/browser/feature_detection";
 import { isVisible } from "@web/core/utils/ui";
+import { insertText as htmlInsert } from "@html_editor/../tests/_helpers/user_actions";
+import { setSelection } from "@html_editor/../tests/_helpers/selection";
 
 /**
  * Use `expect.step` instead
@@ -428,6 +430,27 @@ export async function insertText(selector, content, options = {}) {
     delete options.replace;
     await contains(selector, { ...options, insertText: { content, replace } });
     await animationFrame(); // wait for t-model synced with new value
+}
+
+/**
+ * @param {Editor} editor
+ * @param {string} text
+ * @param {Object} [options]
+ * @param {boolean} [options.replace=false] whether to replace the current editor content with the text
+ */
+export async function htmlInsertText(editor, text, options = {}) {
+    if (options.replace) {
+        editor.editable.innerHTML = "<div class='o-paragraph'><br></div>";
+        await manuallyDispatchProgrammaticEvent.silent(editor.editable, "keydown", {
+            key: "Backspace",
+        });
+        await manuallyDispatchProgrammaticEvent.silent(editor.editable, "keyup", {
+            key: "Backspace",
+        });
+        await manuallyDispatchProgrammaticEvent.silent(editor.editable, "input");
+        setSelection({ anchorNode: editor.editable, anchorOffset: 0 });
+    }
+    await htmlInsert(editor, text);
 }
 
 /**

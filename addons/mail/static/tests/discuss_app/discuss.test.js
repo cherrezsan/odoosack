@@ -5,6 +5,8 @@ import {
     contains,
     defineMailModels,
     editInput,
+    focus,
+    htmlInsertText,
     insertText,
     listenStoreFetch,
     onRpcBefore,
@@ -1892,21 +1894,68 @@ test("warning on send with shortcut when attempting to post message with still-u
     await contains(".o_notification", { text: "Please wait while the file is uploading." });
 });
 
-test("post attachment-only message shows optimistically the new message with attachment", async () => {
+test("[text composer] Can post message with only attachment", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     onRpcBefore("/mail/message/post", async () => await new Deferred());
     await start();
     await openDiscuss(channelId);
     await contains(".o-mail-Composer input[type=file]");
-    const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    await editInput(document.body, ".o-mail-Composer input[type=file]", [file]);
+    const file_1 = new File(["hello, world"], "hello.txt", { type: "text/plain" });
+    await editInput(document.body, ".o-mail-Composer input[type=file]", [file_1]);
     await contains(
-        ".o-mail-AttachmentContainer:not(.o-isUploading):contains('text.txt'):not(:has(.fa.fa-circle-o-notch))"
+        ".o-mail-AttachmentContainer:not(.o-isUploading):contains('hello.txt'):not(:has(.fa.fa-circle-o-notch))"
+    );
+    await insertText(".o-mail-Composer-input", "Hello");
+    await press("Enter");
+    await contains(".o-mail-Message");
+    await contains(".o-mail-Message .o-mail-Message-bubble", { count: 1 });
+    await contains(".o-mail-Message .o-mail-AttachmentContainer:contains('hello.txt')");
+    const file_2 = new File(["hello, world"], "world.txt", { type: "text/plain" });
+    await editInput(document.body, ".o-mail-Composer input[type=file]", [file_2]);
+    await contains(
+        ".o-mail-AttachmentContainer:not(.o-isUploading):contains('world.txt'):not(:has(.fa.fa-circle-o-notch))"
     );
     await press("Enter");
     await contains(".o-mail-Message");
-    await contains(".o-mail-Message .o-mail-AttachmentContainer:contains('text.txt')");
+    await contains(".o-mail-Message .o-mail-Message-bubble", { count: 1 });
+    await contains(".o-mail-Message .o-mail-AttachmentContainer:contains('world.txt')");
+});
+
+test.tags("html composer");
+test("Can post message with only attachment", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
+    onRpcBefore("/mail/message/post", async () => await new Deferred());
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Composer input[type=file]");
+    const file_1 = new File(["hello, world"], "hello.txt", { type: "text/plain" });
+    await editInput(document.body, ".o-mail-Composer input[type=file]", [file_1]);
+    await contains(
+        ".o-mail-AttachmentContainer:not(.o-isUploading):contains('hello.txt'):not(:has(.fa.fa-circle-o-notch))"
+    );
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "Hello");
+    await press("Enter");
+    await contains(".o-mail-Message");
+    await contains(".o-mail-Message .o-mail-Message-bubble", { count: 1 });
+    await contains(".o-mail-Message .o-mail-AttachmentContainer:contains('hello.txt')");
+    const file_2 = new File(["hello, world"], "world.txt", { type: "text/plain" });
+    await editInput(document.body, ".o-mail-Composer input[type=file]", [file_2]);
+    await contains(
+        ".o-mail-AttachmentContainer:not(.o-isUploading):contains('world.txt'):not(:has(.fa.fa-circle-o-notch))"
+    );
+    await press("Enter");
+    await contains(".o-mail-Message");
+    await contains(".o-mail-Message .o-mail-Message-bubble", { count: 1 });
+    await contains(".o-mail-Message .o-mail-AttachmentContainer:contains('world.txt')");
 });
 
 test("failure on loading messages should display error", async () => {

@@ -6,6 +6,7 @@ import {
     defineMailModels,
     focus,
     hover,
+    htmlInsertText,
     insertText,
     onRpcBefore,
     openDiscuss,
@@ -1217,29 +1218,105 @@ test("Editing a message to clear its composer opens message delete dialog.", asy
     });
 });
 
+test("[text composer] Clear message body should not open message delete dialog if it has attachments", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "general",
+        channel_type: "channel",
+    });
+    pyEnv["mail.message"].create([
+        {
+            author_id: serverState.partnerId,
+            body: "no attachment",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        },
+        {
+            author_id: serverState.partnerId,
+            body: "not empty",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+            attachment_ids: [
+                pyEnv["ir.attachment"].create({ name: "test.txt", mimetype: "text/plain" }),
+            ],
+        },
+    ]);
+    await start();
+    await openDiscuss(channelId);
+    await click(":nth-child(1 of .o-mail-Message) [title='Edit']");
+    await insertText(".o-mail-Message.o-editing .o-mail-Composer-input", "", { replace: true });
+    triggerHotkey("Enter");
+    await contains(".modal-body p", {
+        text: "Are you sure you want to bid farewell to this message forever?",
+    });
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-Message.o-editing .o-mail-Composer-input", { count: 0 });
+    await click(":nth-child(2 of .o-mail-Message) [title='Edit']");
+    await insertText(".o-mail-Message.o-editing .o-mail-Composer-input", "", { replace: true });
+    triggerHotkey("Enter");
+    await contains(".modal-body p", {
+        text: "Are you sure you want to bid farewell to this message forever?",
+        count: 0,
+    });
+});
+
+test.tags("html composer");
 test("Clear message body should not open message delete dialog if it has attachments", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "general",
         channel_type: "channel",
     });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "not empty",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-        attachment_ids: [
-            pyEnv["ir.attachment"].create({ name: "test.txt", mimetype: "text/plain" }),
-        ],
-    });
+    pyEnv["mail.message"].create([
+        {
+            author_id: serverState.partnerId,
+            body: "no attachment",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        },
+        {
+            author_id: serverState.partnerId,
+            body: "not empty",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+            attachment_ids: [
+                pyEnv["ir.attachment"].create({ name: "test.txt", mimetype: "text/plain" }),
+            ],
+        },
+    ]);
     await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
     await openDiscuss(channelId);
-    await click(".o-mail-Message [title='Edit']");
-    await insertText(".o-mail-Message.o-editing .o-mail-Composer-input", "", { replace: true });
+    await click(":nth-child(1 of .o-mail-Message) [title='Edit']");
+    await focus(".o-mail-Message.o-editing .odoo-editor-editable");
+    let editor = {
+        document,
+        editable: document.querySelector(
+            ".o-mail-Message.o-editing .o-mail-Composer-html.odoo-editor-editable"
+        ),
+    };
+    await htmlInsertText(editor, "", { replace: true });
     triggerHotkey("Enter");
-    await contains(".o-mail-Message-textContent", { text: "" });
-    // weak test, no guarantee that we waited long enough for the potential dialog to show
+    await contains(".modal-body p", {
+        text: "Are you sure you want to bid farewell to this message forever?",
+    });
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-Message.o-editing .odoo-editor-editable", { count: 0 });
+    await click(":nth-child(2 of .o-mail-Message) [title='Edit']");
+    await focus(".o-mail-Message.o-editing .odoo-editor-editable");
+    editor = {
+        document,
+        editable: document.querySelector(
+            ".o-mail-Message.o-editing .o-mail-Composer-html.odoo-editor-editable"
+        ),
+    };
+    await htmlInsertText(editor, "", { replace: true });
+    triggerHotkey("Enter");
     await contains(".modal-body p", {
         text: "Are you sure you want to bid farewell to this message forever?",
         count: 0,

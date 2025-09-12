@@ -13,7 +13,11 @@ import { loadEmoji } from "@web/core/emoji_picker/emoji_picker";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
-import { createDocumentFragmentFromContent, createElementWithContent } from "@web/core/utils/html";
+import {
+    createDocumentFragmentFromContent,
+    createElementWithContent,
+    isHtmlEmpty,
+} from "@web/core/utils/html";
 import { url } from "@web/core/utils/urls";
 
 import { markup } from "@odoo/owl";
@@ -318,19 +322,8 @@ export class Message extends Record {
         compute() {
             return (
                 !this.body ||
-                [
-                    "",
-                    "<p></p>",
-                    "<p><br></p>",
-                    "<p><br/></p>",
-                    "<div></div>",
-                    "<div><br></div>",
-                    "<div><br/></div>",
-                ].includes(
-                    this.body
-                        .replace('<span class="o-mail-Message-edited"></span>', "")
-                        .replace(/\s/g, "")
-                )
+                (isHtmlEmpty(this.body) &&
+                    createElementWithContent("div", this.body).querySelectorAll("img").length === 0)
             );
         },
     });
