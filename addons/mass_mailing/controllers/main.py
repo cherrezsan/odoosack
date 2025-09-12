@@ -121,7 +121,7 @@ class MassMailController(http.Controller):
         if mailing.mailing_model_real == 'mailing.contact':
             unsubscribed_lists = ', '.join(mailing_list.name for mailing_list in mailing.contact_list_ids if mailing_list.is_public)
 
-        form_target = f'/mailing/{int(mailing_id)}/unsubscribe?email={email}&document_id={document_id}&hash_token={hash_token}"'
+        form_target = f'/mailing/{int(mailing_id)}/unsubscribe?email={email}&document_id={document_id}&hash_token={hash_token}'
         return request.render('mass_mailing.page_mailing_confirm_unsubscribe', {
             'mailing_id': mailing_id,
             'document_id': document_id,
