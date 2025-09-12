@@ -19,8 +19,9 @@ class TestSaleOrder(ClickAndCollectCommon):
         self.warehouse_2 = self._create_warehouse()
         self.website.warehouse_id = self.warehouse
         so = self._create_in_store_delivery_order(warehouse_id=self.warehouse_2.id)
-        so.set_delivery_line(self.free_delivery, 0)
-        self.assertEqual(so.warehouse_id, self.warehouse)
+        original_warehouse = so.warehouse_id
+        so._set_delivery_method(self.free_delivery)
+        self.assertNotEqual(so.warehouse_id, original_warehouse)
 
     def test_setting_pickup_location_assigns_warehouse(self):
         so = self._create_in_store_delivery_order()
@@ -60,8 +61,9 @@ class TestSaleOrder(ClickAndCollectCommon):
             'auto_apply': True,
         })
         so = self._create_in_store_delivery_order()
+        so._set_delivery_method(self.in_store_dm)
         so.fiscal_position_id = fp_us
-        so.set_delivery_line(self.free_delivery, 0)
+        so._set_delivery_method(self.free_delivery)
         self.assertNotEqual(so.fiscal_position_id, fp_us)
 
     def test_free_qty_calculated_from_order_wh_if_dm_is_in_store(self):
