@@ -4994,7 +4994,7 @@ class AccountMove(models.Model):
         return res
 
     @api.model
-    def _get_invoice_counterpart_amls_for_early_payment_discount(self, aml_values_list, open_balance):
+    def _get_invoice_counterpart_amls_for_early_payment_discount(self, aml_values_list, open_balance, st_line=None):
         """ Helper to get the values to create the counterpart journal items on the register payment wizard and the
         bank reconciliation widget in case of an early payment discount by taking care of the payment term lines we
         are matching and the exchange difference in case of multi-currencies.
@@ -5038,6 +5038,29 @@ class AccountMove(models.Model):
 
                     # Track the balance to handle the exchange difference.
                     open_balance -= vals['balance']
+                    if st_line:
+                        exchange_diff_balance = st_line._lines_get_account_balance_exchange_diff(aml.currency_id, vals['balance'], vals['amount_currency'])
+                        exchange_diff_sign = st_line.currency_id.compare_amounts(exchange_diff_balance, 0.0)
+                        if exchange_diff_sign != 0.0:
+                            backend_move = self.env['account.move'].create({
+                                'move_type': 'entry',
+                                'line_ids': [
+                                    (0, 0, {
+                                        **grouping_dict,
+                                        'balance': -line_vals['balance'],
+                                        'amount_currency': -line_vals['amount_currency'],
+                                        'currency_id': line_vals['currency_id'],
+                                    }),
+                                    (0, 0, {
+                                        'account_id': aml.company_id.expense_account_id.id if aml.balance < 0 else aml.company_id.income_account_id.id,
+                                        'balance': line_vals['balance'],
+                                        'amount_currency': line_vals['amount_currency'],
+                                        'currency_id': line_vals['currency_id'],
+                                    }),
+                                ],
+                            })
+                            backend_move._post()
+                            line_vals['reconciled_lines_ids'] = [Command.set(backend_move.line_ids[0].ids)]
 
         exchange_diff_sign = aml.company_currency_id.compare_amounts(open_balance, 0.0)
         if exchange_diff_sign != 0.0:
