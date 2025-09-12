@@ -478,7 +478,7 @@ export class SampleServer {
         let result = [];
         for (const id in groups) {
             const records = groups[id];
-            const group = { __extra_domain: [] };
+            const group = { __extra_domain: [] , __records: [] };
             const firstElem = records[0];
             const parsedId = JSON.parse(id);
             for (const gb of normalizedGroupBys) {
