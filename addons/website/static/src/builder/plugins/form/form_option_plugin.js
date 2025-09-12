@@ -312,10 +312,13 @@ export class FormOptionPlugin extends Plugin {
                     formatInfo: {},
                 },
             });
-            el.querySelector(".s_website_form_submit").insertAdjacentElement(
-                "beforebegin",
-                hiddenField
-            );
+            const submitEl = el.querySelector(".s_website_form_submit");
+            if (submitEl) {
+                submitEl.insertAdjacentElement(
+                    "beforebegin",
+                    hiddenField
+                );
+            }
         }
     }
     /**
@@ -879,6 +882,13 @@ export class AddActionFieldAction extends BuilderAction {
             // We use it if there is no value on the email_to input.
             const formId = el.id;
             const dataForValues = getParsedDataFor(formId, el.ownerDocument);
+            if (getModelName(el) === "mail.mail" &&
+                !el.querySelector(
+                    `.s_website_form_dnone input[name="${params.fieldName}"]`
+                )
+            ) {
+                this.dependencies.websiteFormOption.addHiddenField(el, value, params.fieldName);
+            }
             return dataForValues?.["email_to"] || DEFAULT_EMAIL_TO_VALUE;
         }
         if (value) {

@@ -143,18 +143,18 @@ test("undo redo add form field", async () => {
     await contains(":iframe section").click();
     await contains("button[title='Add a new field at the end']").click();
 
-    expect(":iframe span.s_website_form_label_content").toHaveCount(1);
+    expect(":iframe span.s_website_form_label_content").toHaveCount(2);
     undo(editor);
     redo(editor);
-    expect(":iframe span.s_website_form_label_content").toHaveCount(1);
+    expect(":iframe span.s_website_form_label_content").toHaveCount(2);
 
     await contains(":iframe span.s_website_form_label_content").click();
     await contains("button[title='Add a new field after this one']").click();
 
-    expect(":iframe span.s_website_form_label_content").toHaveCount(2);
+    expect(":iframe span.s_website_form_label_content").toHaveCount(3);
     undo(editor);
     undo(editor);
-    expect(":iframe span.s_website_form_label_content").toHaveCount(0);
+    expect(":iframe span.s_website_form_label_content").toHaveCount(1);
 });
 
 test("empty placeholder selection input for selection field", async () => {
@@ -240,7 +240,7 @@ test("Remove visibility dependency on field unavailable (change first)", async (
     await contains(":iframe input[name=a]").click();
     await contains("[data-label=Label] input").click();
     await contains("[data-label=Label] input").edit("b");
-    expect(":iframe .s_website_form_field:not([data-visibility-dependency])").toHaveCount(2);
+    expect(":iframe .s_website_form_field:not([data-visibility-dependency])").toHaveCount(3);
 });
 
 test("Remove visibility dependency on field unavailable (change second)", async () => {
@@ -250,7 +250,7 @@ test("Remove visibility dependency on field unavailable (change second)", async 
     await contains(":iframe input[name=b]").click();
     await contains("[data-label=Label] input").click();
     await contains("[data-label=Label] input").edit("a");
-    expect(":iframe .s_website_form_field:not([data-visibility-dependency])").toHaveCount(2);
+    expect(":iframe .s_website_form_field:not([data-visibility-dependency])").toHaveCount(3);
 });
 
 const formWithConditionOnChexbox = `
