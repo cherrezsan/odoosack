@@ -80,14 +80,18 @@ export class ReceiptScreen extends Component {
         this.pos.showScreen(this.nextScreen);
     }
 
-    generateTicketImage = async () =>
-        await this.renderer.toJpeg(
+    generateTicketImage = async (basicReceipt) => {
+        const order = this.pos.getOrder();
+        return await this.renderer.toJpeg(
             OrderReceipt,
             {
-                order: this.pos.getOrder(),
+                order: order,
+                basic_receipt: basicReceipt,
+                logoUrl: this.pos.getReceiptLogoUrl(),
             },
             { addClass: "pos-receipt-print p-3" }
         );
+    };
     async _sendReceiptToCustomer({ action, destination }) {
         const order = this.currentOrder;
         if (typeof order.id !== "number") {

@@ -10,5 +10,6 @@ export class CashMoveReceipt extends Component {
         formattedAmount: String,
         date: String,
         order: Object,
+        logoUrl: String,
     };
 }

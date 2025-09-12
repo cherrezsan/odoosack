@@ -73,6 +73,7 @@ export class CashMovePopup extends Component {
             order: data,
             formattedAmount,
             date: new Date().toLocaleString(),
+            logoUrl: this.pos.getReceiptLogoUrl(),
         });
 
         this.props.close();

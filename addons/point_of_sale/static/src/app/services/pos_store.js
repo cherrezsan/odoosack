@@ -5,7 +5,7 @@ import { markRaw, reactive } from "@odoo/owl";
 import { renderToElement } from "@web/core/utils/render";
 import { registry } from "@web/core/registry";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { deduceUrl, random5Chars, uuidv4, Counter } from "@point_of_sale/utils";
+import { deduceUrl, random5Chars, uuidv4, Counter, getImageDataUrl } from "@point_of_sale/utils";
 import { HWPrinter } from "@point_of_sale/app/utils/printer/hw_printer";
 import { ConnectionAbortedError, ConnectionLostError, RPCError } from "@web/core/network/rpc";
 import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/order_receipt";
@@ -379,6 +379,25 @@ export class PosStore extends WithLazyGetterTrap {
         });
 
         await this.processProductAttributes();
+        await this.cacheReceiptLogo();
+    }
+    async cacheReceiptLogo() {
+        try {
+            this.unwatched.receiptLogoDataUrl = await getImageDataUrl(
+                this.config.getReceiptLogoUrl()
+            );
+        } catch (error) {
+            logPosMessage(
+                "Store",
+                "cacheReceiptLogo",
+                "Error while caching receipt logo",
+                CONSOLE_COLOR,
+                [error]
+            );
+        }
+    }
+    getReceiptLogoUrl() {
+        return this.unwatched.receiptLogoDataUrl || this.config.getReceiptLogoUrl();
     }
     cashMove() {
         this.hardwareProxy.openCashbox(_t("Cash in / out"));
@@ -1670,6 +1689,7 @@ export class PosStore extends WithLazyGetterTrap {
             {
                 order,
                 basic_receipt: basic,
+                logoUrl: this.getReceiptLogoUrl(),
             },
             this.printOptions
         );

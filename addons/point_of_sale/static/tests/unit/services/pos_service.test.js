@@ -2,6 +2,7 @@ import { test, expect, describe } from "@odoo/hoot";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { ConnectionLostError } from "@web/core/network/rpc";
+import { onRpc } from "@web/../tests/web_test_helpers";
 
 definePosModels();
 
@@ -314,5 +315,44 @@ describe("pos_store.js", () => {
         screen = store.mainScreen.component.name;
         expect(screen).toBe("ProductScreen");
         expect(store.previousScreen).toBe("LoginScreen");
+    });
+
+    describe("cacheReceiptLogo", () => {
+        test("correctly cached", async () => {
+            onRpc(
+                "/web/image/res.partner/<int:id>/image_256",
+                async (request, { id }) => {
+                    expect.step(`Partner logo ${id} fetched`);
+                    return `Partner logo ${id}`;
+                },
+                {
+                    pure: true,
+                }
+            );
+            const store = await setupPosEnv();
+            const partnerId = store.company.partner_id.id;
+            expect.verifySteps([`Partner logo ${partnerId} fetched`]);
+            const cachedUrl = store.getReceiptLogoUrl();
+            expect(cachedUrl).toInclude("data:");
+            expect(atob(cachedUrl.split(",")[1])).toInclude(`Partner logo ${partnerId}`);
+        });
+
+        test("fetch failed", async () => {
+            onRpc(
+                "/web/image/res.partner/<int:id>/image_256",
+                async (request, { id }) => {
+                    expect.step(`Partner logo ${id} fetched`);
+                    throw new Error("Fetch failed");
+                },
+                {
+                    pure: true,
+                }
+            );
+            const store = await setupPosEnv();
+            const partnerId = store.company.partner_id.id;
+            expect.verifySteps([`Partner logo ${partnerId} fetched`]);
+            const cachedUrl = store.getReceiptLogoUrl();
+            expect(cachedUrl).toInclude(`/web/image/res.partner/${partnerId}/image_256`);
+        });
     });
 });

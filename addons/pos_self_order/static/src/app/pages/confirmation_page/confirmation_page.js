@@ -101,6 +101,7 @@ export class ConfirmationPage extends Component {
                     OrderReceipt,
                     {
                         order: order,
+                        logoUrl: this.selfOrder.getReceiptLogoUrl(),
                     },
                     this.printOptions
                 );

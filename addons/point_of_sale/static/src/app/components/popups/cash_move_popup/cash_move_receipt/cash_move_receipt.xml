@@ -3,7 +3,7 @@
 
     <t t-name="point_of_sale.CashMoveReceipt">
         <div class="pos-receipt">
-            <ReceiptHeader order="props.order" />
+            <ReceiptHeader order="props.order" logoUrl="props.logoUrl" />
             <div class="pos-receipt-order-data text-center">
                 <div><t t-esc="props.date" /></div>
             </div>

@@ -119,6 +119,7 @@ export class TipScreen extends Component {
                     data: receipts[i] || {},
                     order: order,
                     total: this.env.utils.formatCurrency(this.totalAmount),
+                    logoUrl: this.pos.getReceiptLogoUrl(),
                 },
                 { webPrintFallback: false }
             );

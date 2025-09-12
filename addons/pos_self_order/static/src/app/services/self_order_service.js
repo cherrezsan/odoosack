@@ -3,7 +3,7 @@ import { ConnectionLostError, RPCError, rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { formatCurrency as webFormatCurrency } from "@web/core/currency";
 import { attributeFormatter } from "@pos_self_order/app/utils";
-import { markup } from "@odoo/owl";
+import { markup, markRaw } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { cookie } from "@web/core/browser/cookie";
@@ -14,7 +14,12 @@ import { HWPrinter } from "@point_of_sale/app/utils/printer/hw_printer";
 import { renderToElement } from "@web/core/utils/render";
 import { TimeoutPopup } from "@pos_self_order/app/components/timeout_popup/timeout_popup";
 import { UnavailableProductsDialog } from "@pos_self_order/app/components/unavailable_product_dialog/unavailable_product_dialog";
-import { constructFullProductName, deduceUrl, random5Chars } from "@point_of_sale/utils";
+import {
+    constructFullProductName,
+    deduceUrl,
+    getImageDataUrl,
+    random5Chars,
+} from "@point_of_sale/utils";
 import { getOrderLineValues } from "./card_utils";
 import {
     getTaxesAfterFiscalPosition,
@@ -66,10 +71,11 @@ export class SelfOrder extends Reactive {
         this.currentCategory = null;
         this.productByCategIds = {};
         this.availableCategories = [];
+        this.unwatched = markRaw({});
 
         this.initData();
         if (this.config.self_ordering_mode === "kiosk") {
-            this.initKioskData();
+            await this.initKioskData();
         } else {
             await this.initMobileData();
         }
@@ -506,9 +512,17 @@ export class SelfOrder extends Reactive {
             }
         }
     }
-    initKioskData() {
+    async initKioskData() {
         if (this.session && this.access_token) {
             this.ordering = true;
+        }
+
+        try {
+            this.unwatched.receiptLogoDataUrl = await getImageDataUrl(
+                this.config.getReceiptLogoUrl()
+            );
+        } catch (error) {
+            console.debug("Error while caching receipt logo", error);
         }
 
         window.addEventListener("click", (event) => {
@@ -525,6 +539,10 @@ export class SelfOrder extends Reactive {
                 }
             }, 1000 * 90);
         });
+    }
+
+    getReceiptLogoUrl() {
+        return this.unwatched.receiptLogoDataUrl || this.config.getReceiptLogoUrl();
     }
 
     async initMobileData() {
@@ -884,6 +902,7 @@ export class SelfOrder extends Reactive {
             OrderReceipt,
             {
                 order: order,
+                logoUrl: this.getReceiptLogoUrl(),
             },
             {}
         );
