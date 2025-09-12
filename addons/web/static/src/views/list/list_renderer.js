@@ -414,7 +414,7 @@ export class ListRenderer extends Component {
                     type: "field",
                     hasLabel: true,
                     label: propertyField.string,
-                    sortable: false,
+                    sortable: !["many2many", "tags"].includes(propertyField.type),
                     attrs: ["integer", "float"].includes(propertyField.type)
                         ? { sum: propertyField.string }
                         : {},
