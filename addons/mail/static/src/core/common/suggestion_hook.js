@@ -1,7 +1,13 @@
+import { isContentEditable, isTextNode } from "@html_editor/utils/dom_info";
+import { rightPos } from "@html_editor/utils/position";
+import { formatThreadInMentionName } from "@mail/utils/common/format";
 import { status, useComponent, useEffect, useState } from "@odoo/owl";
+import { router } from "@web/core/browser/router";
 import { ConnectionAbortedError } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
+import { renderToElement } from "@web/core/utils/render";
 import { useDebounced } from "@web/core/utils/timing";
+import { createTextNode } from "@web/core/utils/xml";
 
 export const DELAY_FETCH = 250;
 
@@ -86,6 +92,12 @@ export class UseSuggestion {
         let text = "";
         if (this.comp.composerService.htmlEnabled) {
             const selection = this.comp.editor.shared.selection.getEditableSelection();
+            if (
+                !isTextNode(selection.startContainer) ||
+                !isContentEditable(selection.startContainer)
+            ) {
+                return;
+            }
             start = selection.startOffset;
             end = selection.endOffset;
             text = selection.anchorNode.textContent;
@@ -164,7 +176,7 @@ export class UseSuggestion {
     }
     insert(option) {
         let position = this.search.position + 1;
-        if ([":", "::"].includes(this.search.delimiter)) {
+        if ([":", "::"].includes(this.search.delimiter) || this.comp.composerService.htmlEnabled) {
             position = this.search.position;
         }
         if (this.comp.composerService.htmlEnabled) {
@@ -188,16 +200,46 @@ export class UseSuggestion {
             this.composer.cannedResponses.push(option.cannedResponse);
         }
         if (this.comp.composerService.htmlEnabled) {
-            this.comp.editor.shared.dom.insert(option.label);
+            let inlineElement;
+            if (option.partner) {
+                inlineElement = renderToElement("mail.Suggestion.Partner", {
+                    href: router.stateToUrl({ model: "res.partner", resId: option.partner.id }),
+                    partnerId: option.partner.id,
+                    displayName: option.partner.name,
+                });
+            } else if (option.isSpecial) {
+                inlineElement = renderToElement("mail.Suggestion.Special", {
+                    label: option.label,
+                });
+            } else if (option.role) {
+                inlineElement = renderToElement("mail.Suggestion.Role", {
+                    href: router.stateToUrl({ model: "res.role", resId: option.role.id }),
+                    roleId: option.role.id,
+                    displayName: option.role.name,
+                });
+            } else if (option.thread) {
+                const { className, text } = formatThreadInMentionName(option.thread);
+                inlineElement = renderToElement("mail.Suggestion.Thread", {
+                    href: router.stateToUrl({ model: "discuss.channel", resId: option.thread.id }),
+                    threadId: option.thread.id,
+                    displayName: text,
+                    className,
+                });
+            } else {
+                inlineElement = createTextNode(option.label);
+            }
+            this.comp.editor.shared.dom.insert(inlineElement);
+            const [anchorNode, anchorOffset] = rightPos(inlineElement);
+            this.comp.editor.shared.selection.setSelection({ anchorNode, anchorOffset });
             this.comp.editor.shared.history.addStep();
         } else {
             // remove the user-typed search delimiter
             this.composer.composerText =
                 this.composer.composerText.substring(0, position) +
                 this.composer.composerText.substring(this.composer.selection.end);
-            this.clearSearch();
             this.composer.insertText(`${option.label} `, position);
         }
+        this.clearSearch();
     }
     update() {
         if (!this.search.delimiter) {
