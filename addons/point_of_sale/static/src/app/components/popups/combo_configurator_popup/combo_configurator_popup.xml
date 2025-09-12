@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="point_of_sale.ComboConfiguratorPopup">
-        <Dialog t-if="this.hasMultipleChoices()" title="props.productTemplate.display_name" contentClass="'combo-configurator-popup'">
+        <Dialog t-if="this.hasMultipleChoices()" title="props.productTemplate.display_name" contentClass="'combo-configurator-popup'" onDismiss.bind="discard">
             <div t-foreach="props.productTemplate.combo_ids" t-as="combo" t-key="combo.id" class="d-flex flex-column m-3 mb-4">
                 <h3 class="me-auto mb-3" t-esc="combo.name"/>
                 <div class="product-list d-grid gap-1 gap-lg-2">

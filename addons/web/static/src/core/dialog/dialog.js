@@ -55,6 +55,7 @@ export class Dialog extends Component {
         },
         withBodyPadding: { type: Boolean, optional: true },
         onExpand: { type: Function, optional: true },
+        onDismiss: { type: Function, optional: true },
     };
     static defaultProps = {
         contentClass: "",
@@ -140,6 +141,7 @@ export class Dialog extends Component {
         if (this.data.dismiss) {
             await this.data.dismiss();
         }
+        this.props.onDismiss?.();
         return this.data.close({ dismiss: true });
     }
 }
