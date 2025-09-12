@@ -1334,7 +1334,10 @@ export class PosStore extends WithLazyGetterTrap {
             }
 
             // Add order IDs to the syncing set
-            orders.forEach((order) => this.syncingOrders.add(order.uuid));
+            orders.forEach((order) => {
+                this.syncingOrders.add(order.uuid);
+                order.internal_note = this.getStrNotes(order.internal_note);
+            });
 
             // Re-compute all taxes, prices and other information needed for the backend
             for (const order of orders) {
@@ -1781,11 +1784,22 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     getStrNotes(note) {
-        return note && typeof note === "string"
-            ? JSON.parse(note)
-                  .map((n) => n.text)
-                  .join(", ")
-            : "";
+        if (!note || typeof note !== "string") {
+            return "";
+        }
+
+        try {
+            const parsed = JSON.parse(note);
+            if (Array.isArray(parsed)) {
+                return parsed.map((n) => n.text || n).join(", ");
+            }
+            if (typeof parsed === "string") {
+                return parsed;
+            }
+            return "";
+        } catch {
+            return note;
+        }
     }
 
     getOrderData(order, reprint) {

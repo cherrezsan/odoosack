@@ -673,8 +673,7 @@ class TestFrontend(TestFrontendCommon):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_sync_set_note')
         order = self.pos_config.current_session_id.order_ids[0]
-        note = json.loads(order.internal_note)
-        self.assertEqual(note[0]["text"], "Hello world")
+        self.assertEqual(order.internal_note, "Hello world")
 
     def test_sync_set_line_note(self):
         self.pos_config.with_user(self.pos_user).open_ui()
