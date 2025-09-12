@@ -2030,6 +2030,7 @@ test("display the notification message's posting date and time", async () => {
         text: "Tom Riddle joined the channel1:00 PM",
     });
 });
+<<<<<<< 4ea113345537590a89c2c998141acd12767d5783
 
 test("Pause GIF when thread is not focused", async () => {
     const pyEnv = await startServer();
@@ -2057,3 +2058,31 @@ test("Pause GIF when thread is not focused", async () => {
     await focus(".o-mail-Thread");
     await contains(".o-mail-AttachmentImage:not([data-paused])");
 });
+||||||| 0a1f10929cc6bd20012d2060493b86ee2a20befc
+=======
+
+test("should delete link preview along with message", async () => {
+    const pyEnv = await startServer();
+    const linkPreviewId = pyEnv["mail.link.preview"].create({
+        og_title: "Delete Test Link",
+        og_description: "Should be removed with the message.",
+        og_type: "article",
+        source_url: "https://www.odoo.com",
+    });
+    const channelId = pyEnv["discuss.channel"].create({ name: "DeletePreviewTest" });
+    pyEnv["mail.message"].create({
+        body: "<a href='https://www.odoo.com'>https://www.odoo.com</a>",
+        message_link_preview_ids: [Command.create({ link_preview_id: linkPreviewId })],
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-LinkPreviewCard");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Delete')");
+    await click("button:contains('Confirm')");
+    await contains(".o-mail-LinkPreviewCard", { count: 0 });
+});
+>>>>>>> 6a656f0f7c90e159bf1aa7a6cb1df2e1b979a28f
