@@ -1,6 +1,5 @@
 import io
 from odoo import models
-from odoo.tools import pdf
 from odoo.tools.pdf import OdooPdfFileReader, OdooPdfFileWriter
 
 
@@ -26,7 +25,7 @@ class IrActionsReport(models.Model):
                 output_pdf.appendPagesFromReader(expense_report)
                 for attachment in attachments:
                     if attachment.mimetype == 'application/pdf':
-                        attachment_stream = pdf.to_pdf_stream(attachment)
+                        attachment_stream = self._get_pdf_stream_from_attachment(attachment)
                     else:
                         # In case the attachment is not a pdf we will create a new PDF from the template "report_expense_sheet_img"
                         # And then append to the stream. By doing so, the attachment is put on a new page with the name of the expense
@@ -34,6 +33,8 @@ class IrActionsReport(models.Model):
                         data['attachment'] = attachment
                         attachment_prep_stream = self._render_qweb_pdf_prepare_streams('hr_expense.report_expense_sheet_img', data, res_ids=res_ids)
                         attachment_stream = attachment_prep_stream[expense_sheet.id]['stream']
+                    if not attachment_stream:
+                        continue
                     attachment_reader = OdooPdfFileReader(attachment_stream, strict=False)
                     output_pdf.appendPagesFromReader(attachment_reader)
                     stream_list.append(attachment_stream)

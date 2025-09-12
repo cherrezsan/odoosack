@@ -30,16 +30,17 @@ class IrActionsReport(models.Model):
         for invoice in invoices:
             attachment = invoice.message_main_attachment_id
             if attachment:
-                stream = pdf.to_pdf_stream(attachment)
-                if stream:
-                    record = self.env[attachment.res_model].browse(attachment.res_id)
-                    try:
-                        stream = pdf.add_banner(stream, record.name or '', logo=True)
-                    except (ValueError, PdfReadError, TypeError, zlib_error, NotImplementedError, DependencyError, ArithmeticError):
-                        record._message_log(body=_(
-                            "There was an error when trying to add the banner to the original PDF.\n"
-                            "Please make sure the source file is valid."
-                        ))
+                stream = self._get_pdf_stream_from_attachment(attachment)
+                if not stream:
+                    continue
+                record = self.env[attachment.res_model].browse(attachment.res_id)
+                try:
+                    stream = pdf.add_banner(stream, record.name or '', logo=True)
+                except (ValueError, PdfReadError, TypeError, zlib_error, NotImplementedError, DependencyError, ArithmeticError):
+                    record._message_log(body=_(
+                        "There was an error when trying to add the banner to the original PDF.\n"
+                        "Please make sure the source file is valid."
+                    ))
                 collected_streams[invoice.id] = {
                     'stream': stream,
                     'attachment': attachment,

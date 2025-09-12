@@ -12,7 +12,7 @@ from odoo.tools.safe_eval import safe_eval, time
 from odoo.tools.misc import find_in_path
 from odoo.tools import check_barcode_encoding, config, is_html_empty, parse_version, split_every
 from odoo.http import request, root
-from odoo.tools.pdf import PdfFileWriter, PdfFileReader, PdfReadError
+from odoo.tools.pdf import PdfFileWriter, PdfFileReader, PdfReadError, to_pdf_stream
 from odoo.osv.expression import NEGATIVE_TERM_OPERATORS, FALSE_DOMAIN
 
 import io
@@ -22,6 +22,7 @@ import lxml.html
 import tempfile
 import subprocess
 import re
+import requests
 import json
 
 from lxml import etree
@@ -1182,3 +1183,27 @@ class IrActionsReport(models.Model):
             if records.filtered_domain(literal_eval(action.domain)):
                 valid_action_report_ids.append(action.id)
         return valid_action_report_ids
+
+    @api.model
+    def _get_pdf_stream_from_attachment(self, attachment) -> io.BytesIO | None:
+        if not attachment._is_remote_source():
+            processed_attachment = attachment
+        elif (stream := attachment._to_http_stream()) and stream.url:
+            try:
+                response = requests.get(attachment.url, timeout=10)
+                response.raise_for_status()
+                attachment_request = response.content
+                if not attachment_request:
+                    return None
+                processed_attachment = self.env['ir.attachment'].new({
+                    'db_datas': attachment_request,
+                    'name': '[Temporal file] %s' % attachment.name,
+                    'mimetype': attachment.mimetype
+                })
+            except requests.exceptions.RequestException:
+                _logger.error("Request for attachment %s with URL %s failed.", attachment.id, attachment.url)
+                return None
+        else:
+            return None
+
+        return to_pdf_stream(processed_attachment)
