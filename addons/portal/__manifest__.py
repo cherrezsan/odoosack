@@ -72,6 +72,8 @@ a dependency towards website editing and customization capabilities.""",
             ("include", "mail.assets_feature_common"),
             "mail/static/src/chatter/web_portal/**/*",
             ("include", "discuss.assets_core_common"),
+            ("include", "discuss.assets_feature_common"),
+
         ],
         "portal.assets_chatter": [
             ("include", "web._assets_helpers"),

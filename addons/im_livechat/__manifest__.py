@@ -120,10 +120,8 @@ Help your customers with this chat, and analyse their feedback.
             ("include", "mail.assets_core_common"),
             ("include", "mail.assets_feature_common"),
             ("include", "discuss.assets_core_common"),
-            'mail/static/src/discuss/call/common/**',
-            'mail/static/src/discuss/typing/**/*',
+            ("include", "discuss.assets_feature_common"),
             'mail/static/src/utils/common/**/*',
-            ('remove', 'mail/static/src/**/*.dark.scss'),
             'im_livechat/static/src/embed/common/**/*',
         ],
         'im_livechat.assets_embed_external': [
