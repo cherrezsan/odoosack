@@ -196,6 +196,7 @@ patch(PaymentScreen.prototype, {
         this.pos.update_online_payments_data_with_server(order, 0);
     },
     async afterPaidOrderSavedOnServer(orderJSON) {
+        debugger;
         if (!orderJSON) {
             this.dialog.add(AlertDialog, {
                 title: _t("Server error"),
@@ -211,7 +212,7 @@ patch(PaymentScreen.prototype, {
         // order is paid with an online payment and the server saves the order as paid.
         // Without that update, the payment lines printed on the receipt ticket would
         // be invalid.
-        const isInvoiceRequested = this.currentOrder.is_to_invoice();
+        const isInvoiceRequested = this.currentOrder.is_to_invoice() || this.currentOrder.local_invoice;
         if (!orderJSON[0] || this.currentOrder.id !== orderJSON[0].id) {
             this.dialog.add(AlertDialog, {
                 title: _t("Order saving issue"),
@@ -229,15 +230,17 @@ patch(PaymentScreen.prototype, {
         ) {
             this.hardwareProxy.printer.openCashbox();
         }
-
+        debugger;
         if (isInvoiceRequested) {
-            if (!orderJSON[0].raw.account_move) {
+            this.currentOrder.partner_id = this.currentOrder.partner_id || this.currentOrder.local_partner;
+            const jsonAccountMove = orderJSON[0].raw ? orderJSON[0].raw.account_move : orderJSON[0].account_move;
+            if (!jsonAccountMove) {
                 this.dialog.add(AlertDialog, {
                     title: _t("Invoice could not be generated"),
                     body: _t("The invoice could not be generated."),
                 });
             } else {
-                await this.invoiceService.downloadPdf(orderJSON[0].raw.account_move);
+                await this.invoiceService.downloadPdf(jsonAccountMove);
             }
         }
 

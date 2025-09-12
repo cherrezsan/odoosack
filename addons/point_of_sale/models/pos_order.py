@@ -992,7 +992,7 @@ class PosOrder(models.Model):
             if order.account_move:
                 moves += order.account_move
                 continue
-
+            order.partner_id = order.message_partner_ids[0]
             if not order.partner_id:
                 raise UserError(_('Please provide a partner for the sale.'))
 

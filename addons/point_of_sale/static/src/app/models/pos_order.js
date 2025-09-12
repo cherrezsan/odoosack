@@ -30,7 +30,9 @@ export class PosOrder extends Base {
         // Data present in python model
         this.date_order = vals.date_order || serializeDateTime(luxon.DateTime.now());
         this.nb_print = vals.nb_print || 0;
-        this.to_invoice = vals.to_invoice || false;
+        debugger;
+        this.to_invoice = vals.to_invoice || this.local_invoice || false;
+        this.partner_id = vals.partner_id || this.local_partner;
         this.shipping_date = vals.shipping_date || false;
         this.state = vals.state || "draft";
         this.uuid = vals.uuid ? vals.uuid : uuidv4();
@@ -913,10 +915,14 @@ export class PosOrder extends Base {
     set_to_invoice(to_invoice) {
         this.assert_editable();
         this.to_invoice = to_invoice;
+        this.setDirty();
+        this.local_invoice = to_invoice;
+        debugger;
     }
 
     // FIXME remove this
     is_to_invoice() {
+        debugger;
         return this.to_invoice;
     }
 
@@ -928,7 +934,10 @@ export class PosOrder extends Base {
         this.updatePricelistAndFiscalPosition(partner);
         if (partner.company_type == "company") {
             this.set_to_invoice(true);
+        } else {
+            this.setDirty();
         }
+        this.local_partner = partner;
     }
 
     get_partner() {
