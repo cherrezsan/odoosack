@@ -507,15 +507,15 @@
 
     <!-- /shop product listing -->
     <template id="products" name="Products">
-        <t t-call="website.layout">
-            <t t-set="additional_title" t-value="category.name"/>
-            <t t-set="grid_block_name">Grid</t>
-            <t t-set="product_block_name">Product</t>
-
-            <!-- Qweb variable defining the class suffix for navbar items.
-                 Change accordingly to the derired visual result (eg. `primary`, `dark`...)-->
-            <t t-set="navClass" t-valuef="light"/>
-
+        <!-- The value navClass is the class suffix for navbar items.
+             Change accordingly to the desired visual result (eg. `primary`, `dark`...)-->
+        <t
+            t-call="website.layout"
+            additional_title="category.name"
+            grid_block_name.translate="Grid"
+            product_block_name.translate="Product"
+            navClass.f="light"
+        >
             <!-- Check for active options: the stored value may be used in sub-templates too  -->
             <t t-set="opt_wsale_fullwidth" t-value="website.shop_page_container == 'fluid'"/>
             <t t-set="opt_wsale_categories" t-value="is_view_active('website_sale.products_categories')"/>
@@ -708,8 +708,9 @@
                                         t-att-data-editor-message="editor_msg"
                                     />
                                 </t>
-                                <t t-if="opt_wsale_categories_top"
+                                <t t-if="opt_wsale_categories_top and category_entries"
                                    t-call="website_sale.filmstrip_categories"
+                                   entries="category_entries"
                                 />
                                 <div
                                     t-if="not opt_wsale_floating_bar"
@@ -808,6 +809,7 @@
                                                     t-value="product._get_ribbon(
                                                         price_vals=template_price_vals,
                                                         auto_assign_ribbons=auto_assign_ribbons,
+                                                        variant=product_variants[product],
                                                     )"
                                                 />
                                                 <div
@@ -1427,21 +1429,7 @@
 
     <!-- Top-Nav Categories -->
     <template id="website_sale.filmstrip_categories" name="Categories Filmstrip">
-        <t t-if="category.id">
-            <t t-set="entries" t-value="not search and category.child_id or category.child_id.filtered(lambda c: category.id in search_categories_ids)"/>
-
-            <t t-if="not entries">
-                <t t-set="parent" t-value="category.parent_id"/>
-                <t t-set="entries" t-value="not search and parent.child_id or parent.child_id.filtered(lambda c: parent.id in search_categories_ids)"/>
-            </t>
-        </t>
-        <t t-else="">
-            <t t-set="entries" t-value="categories"/>
-        </t>
-        <t t-set="entries" t-value="request.env.user._is_internal() and entries or entries.filtered('has_published_products')"/>
-
         <div
-            t-if="entries"
             id="o_wsale_categories_filmstrip"
             class="o_wsale_filmstrip_container o_wsale_filmstrip_default d-flex align-items-stretch overflow-hidden"
             role="navigation"
@@ -1970,7 +1958,7 @@
 
     <template id="website_sale.product" name="Product" track="1">
         <!-- Qweb variable defining the class suffix for navbar items.
-             Change accordingly to the derired visual result (eg. `primary`, `dark`...)-->
+             Change accordingly to the desired visual result (eg. `primary`, `dark`...)-->
         <t t-set="navClass" t-valuef="light"/>
 
         <t
@@ -1979,8 +1967,7 @@
         />
         <t t-set="is_50_pc" t-value="website.product_page_image_width == '50_pc'"/>
 
-        <t t-call="website.layout">
-            <t t-set="additional_title" t-value="product.name" />
+        <t t-call="website.layout" additional_title="product.name">
             <div id="wrap" class="js_sale o_wsale_product_page">
                 <div class="oe_structure oe_empty oe_structure_not_nearest" id="oe_structure_website_sale_product_1" data-editor-message.translate="DROP BUILDING BLOCKS HERE TO MAKE THEM AVAILABLE ACROSS ALL PRODUCTS"/>
                 <section id="product_detail"
