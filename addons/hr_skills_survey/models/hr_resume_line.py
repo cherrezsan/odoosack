@@ -15,13 +15,20 @@ class ResumeLine(models.Model):
         ('expired', 'Expired'),
         ('expiring', 'Expiring'),
         ('valid', 'Valid')], compute='_compute_expiration_status', store=True)
+    expiration_status_ui = fields.Selection([
+        ('expired', 'Expired'),
+        ('expiring', 'Expiring'),
+        ('valid', 'Valid')], compute='_compute_expiration_status')
 
     @api.depends('date_end')
     def _compute_expiration_status(self):
+        self.expiration_status_ui = 'valid'
         self.expiration_status = 'valid'
         for line in self:
             if line.date_end:
                 if line.date_end <= fields.Date.today():
+                    line.expiration_status_ui = 'expired'
                     line.expiration_status = 'expired'
                 elif line.date_end + relativedelta(months=-3) <= fields.Date.today():
+                    line.expiration_status_ui = 'expiring'
                     line.expiration_status = 'expiring'
