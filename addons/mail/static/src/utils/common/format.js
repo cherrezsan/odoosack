@@ -195,14 +195,7 @@ function generateMentionsLinks(
     }
     for (const thread of threads) {
         const placeholder = `#-mention-channel-${thread.id}`;
-        let className, text;
-        if (thread.parent_channel_id) {
-            className = "o_channel_redirect o_channel_redirect_asThread";
-            text = `#${thread.parent_channel_id.displayName} > ${thread.displayName}`;
-        } else {
-            className = "o_channel_redirect";
-            text = `#${thread.displayName}`;
-        }
+        const { className, text } = formatThreadInMentionName(thread);
         mentions.push({
             class: className,
             id: thread.id,
@@ -245,6 +238,17 @@ function generateMentionsLinks(
         body = htmlReplace(body, mention.placeholder, markup(link.outerHTML));
     }
     return htmlEscape(body);
+}
+export function formatThreadInMentionName(thread) {
+    let className, text;
+    if (thread.parent_channel_id) {
+        className = "o_channel_redirect o_channel_redirect_asThread";
+        text = `#${thread.parent_channel_id.displayName} > ${thread.displayName}`;
+    } else {
+        className = "o_channel_redirect";
+        text = `#${thread.displayName}`;
+    }
+    return { className, text };
 }
 
 /**
