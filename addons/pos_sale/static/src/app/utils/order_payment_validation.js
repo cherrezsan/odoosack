@@ -12,7 +12,7 @@ patch(OrderPaymentValidation.prototype, {
                 "sale.order.line",
                 orders.flatMap((o) => o.order_line).map((ol) => ol.id)
             );
-            this.pos.data.debouncedSynchronizeLocalDataInIndexedDB(this.pos.data.records);
+            this.pos.data.synchronizeServerDataInIndexedDB(this.pos.data.records);
         }
         await super.afterOrderValidation();
     },
