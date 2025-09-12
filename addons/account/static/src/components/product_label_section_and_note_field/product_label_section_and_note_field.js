@@ -50,6 +50,16 @@ export class ProductLabelSectionAndNoteField extends ProductNameAndDescriptionFi
             !this.isNote()
         );
     }
+
+    updateLabel(value) {
+        this.props.record.update({
+            [this.descriptionColumn]: (
+                this.productName && value && this.productName.concat("\n", value)
+                || !value && this.productName
+                || value
+            ),
+        });
+    }
 }
 
 export const productLabelSectionAndNoteField = {
