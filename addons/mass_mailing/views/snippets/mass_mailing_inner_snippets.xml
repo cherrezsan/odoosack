@@ -38,7 +38,7 @@
     <div class="s_mail_alert o_mail_snippet_general pt16 pb16 mx-auto" data-name="Alert">
         <div class="container">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 col-12">
                     <div class="s_alert s_alert_md s_alert_info w-100" style="background-color: rgb(209 236 241); border-width: 1px !important; border-color: rgb(190 229 235) !important;">
                         <i class="fa fa-lg fa-info-circle fa-stack d-flex align-items-center justify-content-center me-3 p-2 rounded-1 s_alert_icon"/>
                         <div class="s_alert_content">

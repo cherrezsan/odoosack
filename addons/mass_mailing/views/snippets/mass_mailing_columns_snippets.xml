@@ -3,7 +3,7 @@
     <section class="s_three_columns o_mail_snippet_general o_cc o_cc2 pt32 pb32">
         <div class="container">
             <div class="row d-flex align-items-stretch">
-                <div class="col-md-4 s_col_no_bgcolor pt16 pb16">
+                <div class="col-md-4 s_col_no_bgcolor pt16 pb16 col-12">
                     <div class="card text-bg-white h-100">
                         <div class="o_not_editable">
                             <img class="card-img-top o_editable_media" src="/web/image/mass_mailing.s_three_columns_default_image_1" alt=""/>
@@ -14,7 +14,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 s_col_no_bgcolor pt16 pb16">
+                <div class="col-md-4 s_col_no_bgcolor pt16 pb16 col-12">
                     <div class="card text-bg-white h-100">
                         <div class="o_not_editable">
                             <img class="card-img-top o_editable_media" src="/web/image/mass_mailing.s_three_columns_default_image_2" alt=""/>
@@ -25,7 +25,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 s_col_no_bgcolor pt16 pb16">
+                <div class="col-md-4 s_col_no_bgcolor pt16 pb16 col-12">
                     <div class="card text-bg-white h-100">
                         <div class="o_not_editable">
                             <img class="card-img-top o_editable_media" src="/web/image/mass_mailing.s_three_columns_default_image_3" alt=""/>
@@ -45,12 +45,12 @@
     <section class="s_mail_color_blocks_2 o_mail_snippet_general">
         <div class="container mx-auto my-auto">
             <div class="row">
-                <div class="col-md-6 o_cc o_cc4 pb24 pt24">
+                <div class="col-md-6 o_cc o_cc4 pb24 pt24 col-12">
                     <h2 style="text-align: center;"><font style="color:white;"><span class="h3-fs">A color block</span></font></h2>
                     <p style="text-align: center;"><font style="color:white;">Color blocks are a simple and effective way to <strong>present and highlight your content</strong>. Choose an image or a color for the background. You can even resize and duplicate the blocks to create your own layout. Add images or icons to customize the blocks.</font></p>
                     <p style="text-align: center;"><a href="#" class="btn btn-secondary"><font style="color:white;">More Details</font></a></p>
                 </div>
-                <div class="col-md-6 o_cc o_cc5 pb24 pt24">
+                <div class="col-md-6 o_cc o_cc5 pb24 pt24 col-12">
                     <h2 style="text-align: center;"><font style="color:white;"><span class="h3-fs">Another color block</span></font></h2>
                     <p style="text-align: center;"><font style="color:white;">Color blocks are a simple and effective way to <strong>present and highlight your content</strong>. Choose an image or a color for the background. You can even resize and duplicate the blocks to create your own layout. Add images or icons to customize the blocks.</font></p>
                     <p style="text-align: center"><a href="#" class="btn btn-primary"><font style="color:white;">More Details</font></a></p>
@@ -64,12 +64,12 @@
     <section class="s_media_list pt32 pb32 o_colored_level o_cc o_cc2 o_mail_snippet_general" data-vcss="001">
         <div class="container">
             <div class="row s_nb_column_fixed">
-                <div class="col-md-12 s_media_list_item pt16 pb16" data-name="Media item">
+                <div class="col-md-12 s_media_list_item pt16 pb16 col-12" data-name="Media item">
                     <div class="row s_col_no_resize s_col_no_bgcolor g-0 align-items-center o_colored_level o_cc o_cc1">
-                        <div class="col-md-4 align-self-stretch s_media_list_img_wrapper o_not_editable">
+                        <div class="col-md-4 align-self-stretch s_media_list_img_wrapper o_not_editable col-12">
                             <img src="/web/image/mass_mailing.s_media_list_default_image_1" class="s_media_list_img o_editable_media h-100 w-100" alt=""/>
                         </div>
-                        <div class="col-md-8 s_media_list_body ps-md-4">
+                        <div class="col-md-8 s_media_list_body ps-md-4 col-12">
                             <h2>Media heading</h2>
                             <p>Use this snippet to build various types of components that feature a left- or right-aligned image alongside textual content. Duplicate the element to create a list that fits your needs.</p>
                             <a href="#">Discover more <i class="fa fa-long-arrow-right align-middle ms-1"/></a>
@@ -78,10 +78,10 @@
                 </div>
                 <div class="col-md-12 s_media_list_item pt16 pb16" data-name="Media item">
                     <div class="row s_col_no_resize s_col_no_bgcolor g-0 align-items-center o_colored_level o_cc o_cc1">
-                        <div class="col-md-4 align-self-stretch s_media_list_img_wrapper o_not_editable">
+                        <div class="col-md-4 align-self-stretch s_media_list_img_wrapper o_not_editable  col-12">
                             <img src="/web/image/mass_mailing.s_media_list_default_image_2" class="s_media_list_img o_editable_media h-100 w-100" alt=""/>
                         </div>
-                        <div class="col-md-8 s_media_list_body ps-md-4">
+                        <div class="col-md-8 s_media_list_body ps-md-4 col-12">
                             <h2>Event heading</h2>
                             <p>Speakers from all over the world will join our experts to give inspiring talks on various topics. Stay on top of the latest business management trends &amp; technologies</p>
                         </div>
@@ -92,7 +92,7 @@
                         <div class="col-md-4 align-self-stretch s_media_list_img_wrapper o_not_editable">
                             <img src="/web/image/mass_mailing.s_media_list_default_image_3" class="s_media_list_img o_editable_media h-100 w-100" alt=""/>
                         </div>
-                        <div class="col-md-8 s_media_list_body ps-md-4">
+                        <div class="col-md-8 s_media_list_body ps-md-4 col-12">
                             <h2>Post heading</h2>
                             <p>Use this component for creating a list of featured elements to which you want to bring attention.</p>
                             <a href="#">Continue reading <i class="fa fa-long-arrow-right align-middle ms-1"/></a>
@@ -108,7 +108,7 @@
     <section class="s_attributes_horizontal pt24 pb24 o_mail_snippet_general">
         <div class="container">
             <div class="row">
-                <div class="s_attributes_horizontal_col col-md-4 pt24 pb24" data-name="Column">
+                <div class="s_attributes_horizontal_col col-md-4 pt24 pb24 col-12" data-name="Column">
                     <div class="row align-items-center h-100 mx-0 s_col_no_resize s_col_no_bgcolor">
                         <div class="col-2 col-md-3 px-0">
                             <div class="o_not_editable">
@@ -129,7 +129,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="s_attributes_horizontal_col col-md-4 pt24 pb24" data-name="Column">
+                <div class="s_attributes_horizontal_col col-md-4 pt24 pb24 col-12" data-name="Column">
                     <div class="row align-items-center h-100 mx-0 s_col_no_resize s_col_no_bgcolor">
                         <div class="col-2 col-md-3 px-0">
                             <div class="o_not_editable">
@@ -150,7 +150,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="s_attributes_horizontal_col col-md-4 pt24 pb24" data-name="Column">
+                <div class="s_attributes_horizontal_col col-md-4 pt24 pb24 col-12" data-name="Column">
                     <div class="row align-items-center h-100 mx-0 s_col_no_resize s_col_no_bgcolor">
                         <div class="col-2 col-md-3 px-0">
                             <div class="o_not_editable">
@@ -180,15 +180,15 @@
     <section class="s_numbers o_mail_snippet_general o_cc o_cc1">
         <div class="container">
             <div class="row">
-                <div class="col-md-4 pt24 pb24 o_cc o_cc2" style="text-align: center;">
+                <div class="col-md-4 pt24 pb24 o_cc o_cc2 col-12" style="text-align: center;">
                     <p><font style="font-size: 48px;">12</font></p>
                     <p>Useful options</p>
                 </div>
-                <div class="col-md-4 pt24 pb24 o_cc o_cc4" style="text-align: center;">
+                <div class="col-md-4 pt24 pb24 o_cc o_cc4 col-12" style="text-align: center;">
                     <p><font style="font-size: 48px; color: white;">45</font></p>
                     <p><font style="color: white;">Beautiful snippets</font></p>
                 </div>
-                <div class="col-md-4 pt24 pb24 o_cc o_cc2" style="text-align: center;">
+                <div class="col-md-4 pt24 pb24 o_cc o_cc2 col-12" style="text-align: center;">
                     <p><font style="font-size: 48px;">8</font></p>
                     <p>Amazing pages</p>
                 </div>
@@ -201,7 +201,7 @@
     <section class="s_mail_block_event o_mail_snippet_general bg-100">
         <div class="container">
             <div class="row align-items-center">
-                <div class="s_col_no_bgcolor col-md-6 pt32 pb32">
+                <div class="s_col_no_bgcolor col-md-6 pt32 pb32 col-12">
                     <div class="card bg-white h-100 rounded" style="border-radius: 5px !important; border-color: rgb(233, 236, 239) !important;">
                         <div class="o_not_editable">
                             <img class="card-img-top o_editable_media" src="/web/image/mass_mailing.s_event_default_image_1" alt=""/>
@@ -218,7 +218,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="s_col_no_bgcolor col-md-6 pt32 pb32">
+                <div class="s_col_no_bgcolor col-md-6 pt32 pb32 col-12">
                     <div class="card bg-white h-100 rounded" style="border-radius: 5px !important; border-color: rgb(233, 236, 239) !important;">
                         <div class="o_not_editable">
                             <img class="card-img-top o_editable_media" src="/web/image/mass_mailing.s_event_default_image_2" alt=""/>
@@ -246,7 +246,7 @@
         <div class="container pt16">
             <h2><span class="h3-fs">Our finest selection</span></h2>
             <div class="row">
-                <div class="col-md-4 o_cc pt16 pb16">
+                <div class="col-md-4 o_cc pt16 pb16 col-12">
                     <div class="o_not_editable mb-3">
                         <a href="">
                             <img src="/web/image/mass_mailing.s_product_list_default_image_1" alt="" class="img img-fluid o_editable_media mx-auto"/>
@@ -254,7 +254,7 @@
                     </div>
                     <h3 class="card-title" style="text-align: center;"><a href="#"><span class="h5-fs">Elegant</span></a></h3>
                 </div>
-                <div class="col-md-4 o_cc pt16 pb16">
+                <div class="col-md-4 o_cc pt16 pb16 col-12">
                     <div class="o_not_editable mb-3">
                         <a href="">
                             <img src="/web/image/mass_mailing.s_product_list_default_image_2" alt="" class="img img-fluid o_editable_media mx-auto"/>
@@ -262,7 +262,7 @@
                     </div>
                     <h3 class="card-title" style="text-align: center;"><a href="#"><span class="h5-fs">Simple</span></a></h3>
                 </div>
-                <div class="col-md-4 o_cc pt16 pb16">
+                <div class="col-md-4 o_cc pt16 pb16 col-12">
                     <div class="o_not_editable mb-3">
                         <a href="">
                             <img src="/web/image/mass_mailing.s_product_list_default_image_3" alt="" class="img img-fluid o_editable_media mx-auto"/>
@@ -279,10 +279,10 @@
     <section class="s_mail_features_grid o_mail_snippet_general pt48 pb24">
         <div class="container">
             <div class="row">
-                <div class="col-md-6 o_cc">
+                <div class="col-md-6 o_cc col-12">
                     <div class="container">
                         <div class="row g-0">
-                            <div class="col-md-12 pb24">
+                            <div class="col-md-12 pb24 col-12">
                                 <h2>First list of Features</h2>
                                 <p>Add a great slogan.</p>
                             </div>
@@ -291,7 +291,7 @@
                             <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
                                 <span class="fa fa-2x fa-font-awesome bg-primary o_editable_media" style="padding: 10px; border-radius: 50px !important;"></span>
                             </div>
-                            <div class="col-md-10 pb16 px-0">
+                            <div class="col-md-10 pb16 px-0 col-12">
                                 <h3>Change Icons</h3>
                                 <p>Double click an icon to replace it with one of your choice.</p>
                             </div>
@@ -300,7 +300,7 @@
                             <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
                                 <span class="fa fa-2x fa-files-o bg-primary o_editable_media" style="padding: 10px; border-radius: 50px !important;"></span>
                             </div>
-                            <div class="col-md-10 pb16 px-0">
+                            <div class="col-md-10 pb16 px-0 col-12">
                                 <h3>Duplicate</h3>
                                 <p>Duplicate blocks and columns to add more features.</p>
                             </div>
@@ -309,7 +309,7 @@
                             <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
                                 <span class="fa fa-2x fa-trash bg-primary o_editable_media" style="padding: 10px; border-radius: 50px !important;"></span>
                             </div>
-                            <div class="col-md-10 pb16 px-0">
+                            <div class="col-md-10 pb16 px-0 col-12">
                                 <h3>Delete Blocks</h3>
                                 <p>Select and delete blocks to remove features.</p>
                             </div>
@@ -319,7 +319,7 @@
                 <div class="col-md-6 o_cc">
                     <div class="container">
                         <div class="row g-0">
-                            <div class="col-md-12 pb24">
+                            <div class="col-md-12 pb24 col-12">
                                 <h2>Second list of Features</h2>
                                 <p>Add a great slogan.</p>
                             </div>
@@ -328,7 +328,7 @@
                             <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
                                 <span class="fa fa-2x fa-magic bg-secondary o_editable_media" style="padding: 10px; border-radius: 3px !important; color: white;"></span>
                             </div>
-                            <div class="col-md-10 pb16 px-0">
+                            <div class="col-md-10 pb16 px-0 col-12">
                                 <h3>Great Value</h3>
                                 <p>Turn every feature into a benefit for your reader.</p>
                             </div>
@@ -337,7 +337,7 @@
                             <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
                                 <span class="fa fa-2x fa-eyedropper bg-secondary o_editable_media" style="padding: 10px; border-radius: 3px !important; color: white;"></span>
                             </div>
-                            <div class="col-md-10 pb16 px-0">
+                            <div class="col-md-10 pb16 px-0 col-12">
                                 <h3>Edit Styles</h3>
                                 <p>You can edit colors and backgrounds to highlight features.</p>
                             </div>
@@ -346,7 +346,7 @@
                             <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
                                 <span class="fa fa-2x fa-picture-o bg-secondary o_editable_media" style="padding: 10px; border-radius: 3px !important; color: white;"></span>
                             </div>
-                            <div class="col-md-10 pb16 px-0">
+                            <div class="col-md-10 pb16 px-0 col-12">
                                 <h3>Sample Icons</h3>
                                 <p>All these icons are completely free for commercial use.</p>
                             </div>

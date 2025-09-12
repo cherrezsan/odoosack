@@ -3,21 +3,21 @@
     <section class="s_footer_social o_mail_block_footer_social o_mail_footer_social_center o_mail_snippet_general bg-900 pt16" data-name="Footer Center">
         <div class="container">
             <div class="row">
-                <div class="col-md o_mail_footer_social" style="text-align: center;">
+                <div class="col-md o_mail_footer_social col" style="text-align: center;">
                     <t t-call="mass_mailing.social_links">
                         <t t-set="optionalTextStyle" t-value="'color: white;'"/>
                     </t>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md pb4">
+                <div class="col-md pb4 col">
                     <p class="mb-0" style="text-align: center">
                         <font style="color:white;">© <t t-out="datetime.datetime.now().year"/> <t t-out="company_id.name or user.company_id.name"/>, All Rights Reserved</font>
                     </p>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md pb4 o_mail_footer_links" style="text-align: center;">
+                <div class="col-md pb4 o_mail_footer_links col" style="text-align: center;">
                     <p class="mb-0">
                         <a role="button" href="/unsubscribe_from_list" class="btn btn-link">Unsubscribe</a>
                     </p>
@@ -31,7 +31,7 @@
     <section class="s_footer_social o_mail_block_footer_social o_mail_footer_social_left o_mail_snippet_general pt16" data-name="Footer Left">
         <div class="container">
             <div class="row">
-                <div class="col-md-6 o_mail_footer_description">
+                <div class="col-md-6 o_mail_footer_description col-12">
                     <p t-if="res_company">
                         <strong><t t-esc="res_company.partner_id.name"/></strong>
                     </p>
@@ -41,7 +41,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-md-6" align="right">
+                <div class="col-md-6 col-12" align="right">
                     <div class="o_mail_footer_social pb16"><t t-call="mass_mailing.social_links"/></div>
                     <p class="o_mail_footer_copy">© <t t-esc="datetime.datetime.now().year"/> All Rights Reserved</p>
                 </div>
