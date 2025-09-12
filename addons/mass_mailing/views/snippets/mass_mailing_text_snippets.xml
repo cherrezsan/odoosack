@@ -12,7 +12,7 @@
     <section class="s_link_list o_mail_snippet_general pt40 pb32">
         <div class="container s_allow_columns">
             <div class="row">
-                <div class="offset-md-1 col-md-10">
+                <div class="offset-md-1 col-md-10 col-12">
                     <h3>DON'T MISS THIS</h3>
                     <ul>
                         <li>
@@ -44,7 +44,7 @@
         <div class="s_title o_mail_snippet_general pb0 pt8" data-snippet="s_title" data-name="Title">
             <div class="container s_allow_columns">
                 <div class="row">
-                    <div class="offset-md-2 col-md-8">
+                    <div class="offset-md-2 col-md-8 col-12">
                         <div class="s_title o_mail_snippet_general pb0 pt0" data-snippet="s_title" data-name="Title">
                             <div class="container s_allow_columns">
                                 <h3 class="text-center">Schedule</h3>
@@ -110,13 +110,13 @@
     <section class="s_pricelist_boxed o_mail_snippet_general pt72 pb72 o_colored_level" data-scroll-background-ratio="1">
         <div class="container">
             <div class="row">
-                <div class="offset-md-2 col-md-8 px-3 px-md-5 pt48 pb48 o_cc o_cc1" data-name="Menu">
+                <div class="offset-md-2 col-md-8 px-3 px-md-5 pt48 pb48 o_cc o_cc1 col-12" data-name="Menu">
                     <div class="row">
                         <div class="col-md-12" data-name="Menu Heading">
                             <h2 style="text-align:center;">Our Menu</h2>
                             <p style="text-align:center;">Savor our fresh, local cuisine with a modern twist.<br/>Deliciously crafted for every taste!</p>
                         </div>
-                        <div class="s_pricelist_boxed_section col-md-12 pt48" data-name="Menu Section">
+                        <div class="s_pricelist_boxed_section col-md-12 pt48 col-12" data-name="Menu Section">
                             <h3>✽&#160;&#160;Pizzas</h3>
                             <ul class="list-unstyled m-0">
                                 <t t-call="mass_mailing.s_pricelist_boxed_item">
@@ -136,7 +136,7 @@
                                 </t>
                             </ul>
                         </div>
-                        <div class="s_pricelist_boxed_section col-md-12 pt48" data-name="Menu Section">
+                        <div class="s_pricelist_boxed_section col-md-12 pt48 col-12" data-name="Menu Section">
                             <h3>✽&#160;&#160;Pastas</h3>
                             <ul class="list-unstyled m-0">
                                 <t t-call="mass_mailing.s_pricelist_boxed_item">
