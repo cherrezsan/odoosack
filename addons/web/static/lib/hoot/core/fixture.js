@@ -168,6 +168,12 @@ export class HootFixtureElement extends HTMLElement {
                 animation: none !important;
                 transition: none !important;
             }
+
+            @media (max-width: 575.98px) {
+                .modal-open:has(.modal.o_technical_modal.o_modal_full:not(.o_modal_is_dismissing)) .o_navbar, .modal-open:has(.modal.o_technical_modal.o_modal_full:not(.o_modal_is_dismissing)) .o_action_manager {
+                    transform: none !important;
+                }
+            }
         `;
     }
 

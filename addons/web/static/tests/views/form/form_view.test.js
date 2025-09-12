@@ -8424,7 +8424,8 @@ test(`default_order on x2many embedded view`, async () => {
     expect(`.modal`).toHaveCount(1);
 
     await contains(`.modal .o_field_widget[name=foo] input`).edit("xop");
-    await contains(`.modal-footer .o_form_button_save_new`).click();
+    await contains(`.modal-footer .o_form_button_save`).click();
+    await contains(`.o_field_x2many_list_row_add a`).click();
     await contains(`.modal .o_field_widget[name=foo] input`).edit("zop");
     await contains(`.modal-footer .o_form_button_save`).click();
 
@@ -9175,7 +9176,7 @@ test("Redirect Warning full feature: additional context, action_id, leaving whil
     expect.verifySteps(["web_save"]);
 
     await waitFor(".o_error_dialog");
-    expect.verifyErrors(["RPC_ERROR: Odoo Server Error"])
+    expect.verifyErrors(["RPC_ERROR: Odoo Server Error"]);
 
     expect(".o_error_dialog .btn-primary").toHaveCount(1);
     expect(".o_error_dialog .btn-secondary").toHaveCount(1);
