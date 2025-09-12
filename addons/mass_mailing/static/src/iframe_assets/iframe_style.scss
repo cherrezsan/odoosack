@@ -41,4 +41,9 @@ html:has(.o_layout, .o_basic_theme) {
             display: none !important;
         }
     }
+
+    .container {
+        padding-left: 0;
+        padding-right: 0;
+    }
 }
