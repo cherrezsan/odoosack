@@ -1236,7 +1236,7 @@ class ProjectProject(models.Model):
             "tag": "project_template_show_notification",
             "params": {
                 "project_id": template.id,
-                "undo_method": "unlink",
+                "undo_method": "action_undo_template_creation",
             },
         }
         if callbacks := self._get_template_from_project_undo_callbacks():
@@ -1247,6 +1247,16 @@ class ProjectProject(models.Model):
         return {
             "type": "ir.actions.client",
             **config,
+        }
+
+    def action_undo_template_creation(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "message": self.env._("Template converted back to regular project."),
+            },
         }
 
     def action_undo_convert_to_template(self):
