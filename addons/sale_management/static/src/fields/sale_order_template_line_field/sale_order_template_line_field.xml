@@ -6,7 +6,10 @@
         t-inherit="account.SectionAndNoteListRenderer.RecordRow"
         t-inherit-mode="primary"
     >
-        <DropdownItem name="composition_button" position="after">
+        <DropdownItem
+            onSelected="() => this.toggleCollapse(record, 'collapse_composition')"
+            position="after"
+        >
             <DropdownItem
                 t-if="showOptionalButton"
                 onSelected="() => this.toggleIsOptional(record)"
